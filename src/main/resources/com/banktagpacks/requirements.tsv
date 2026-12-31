@@ -1,0 +1,402 @@
+Abyssal bludgeon	Attack=70,Strength=70
+Abyssal tentacle	Attack=75
+Abyssal whip	Attack=70
+Accursed sceptre	Magic=70
+Adamant 2h sword	Attack=30
+Adamant axe	Attack=30
+Adamant battleaxe	Attack=30
+Adamant chainbody	Defence=30
+Adamant dagger	Attack=30
+Adamant defender	Attack=30,Defence=30
+Adamant full helm	Defence=30
+Adamant kiteshield	Defence=30
+Adamant longsword	Attack=30
+Adamant mace	Attack=30
+Adamant med helm	Defence=30
+Adamant pickaxe	Attack=30
+Adamant platebody	Defence=30
+Adamant platelegs	Defence=30
+Adamant plateskirt	Defence=30
+Adamant scimitar	Attack=30
+Adamant shortsword	Attack=30
+Adamant sq shield	Defence=30
+Ahrim's hood	Magic=70,Defence=70
+Ahrim's robeskirt	Magic=70,Defence=70
+Ahrim's robetop	Magic=70,Defence=70
+Ahrim's staff	Magic=70,Attack=70
+Air battlestaff	Attack=30,Magic=30
+Amulet of rancour	Hitpoints=90
+Amulet of torture	Hitpoints=75
+Ancestral hat	Magic=75,Defence=65
+Ancestral robe bottom	Magic=75,Defence=65
+Ancestral robe top	Magic=75,Defence=65
+Ancient bracers	Ranged=70
+Ancient chaps	Ranged=70
+Ancient coif	Ranged=70,Defence=40
+Ancient d'hide body	Ranged=70,Defence=40
+Ancient d'hide boots	Ranged=70,Defence=40
+Ancient d'hide shield	Ranged=70,Defence=40
+Ancient godsword	Attack=75
+Ancient sceptre	Magic=70,Strength=60,Attack=50
+Ancient staff	Magic=50,Attack=50
+Archer helm	Defence=45
+Arclight	Attack=75
+Armadyl bracers	Ranged=70
+Armadyl chainskirt	Ranged=70,Defence=70
+Armadyl chaps	Ranged=70
+Armadyl chestplate	Ranged=70,Defence=70
+Armadyl coif	Ranged=70,Defence=40
+Armadyl crossbow	Ranged=70
+Armadyl d'hide body	Ranged=70,Defence=40
+Armadyl d'hide boots	Ranged=70,Defence=40
+Armadyl d'hide shield	Ranged=70,Defence=40
+Armadyl godsword	Attack=75
+Armadyl helmet	Ranged=70,Defence=70
+Ava's accumulator	Ranged=50
+Ava's assembler	Ranged=70
+Avernic defender	Attack=70,Defence=70
+Avernic treads	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (et)	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (max)	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (pe)	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (pe)(et)	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (pr)	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (pr)(et)	Defence=80,Strength=80,Ranged=80,Magic=80
+Avernic treads (pr)(pe)	Defence=80,Strength=80,Ranged=80,Magic=80
+Bandos boots	Defence=65
+Bandos bracers	Ranged=70
+Bandos chaps	Ranged=70
+Bandos chestplate	Defence=65
+Bandos coif	Ranged=70,Defence=40
+Bandos d'hide body	Ranged=70,Defence=40
+Bandos d'hide boots	Ranged=70,Defence=40
+Bandos d'hide shield	Ranged=70,Defence=40
+Bandos godsword	Attack=75
+Bandos tassets	Defence=65
+Berserker helm	Defence=45
+Black chinchompa	Ranged=65
+Black d'hide body	Ranged=70,Defence=40
+Black d'hide chaps	Ranged=70
+Black d'hide shield	Ranged=70,Defence=40
+Black d'hide vambraces	Ranged=70
+Black mask	Defence=10,Strength=20
+Black mask (i)	Defence=10,Strength=20
+Blessed Dizana's quiver	Ranged=75
+Blood Moon chestplate	Defence=50,Strength=75
+Blood Moon helm	Defence=50,Strength=75
+Blood Moon tassets	Defence=50,Strength=75
+Blood ancient sceptre	Magic=75,Strength=60,Attack=50
+Blue Moon chestplate	Defence=50,Magic=75
+Blue Moon helm	Defence=50,Magic=75
+Blue Moon tassets	Defence=50,Magic=75
+Blue d'hide body	Ranged=50,Defence=40
+Blue d'hide chaps	Ranged=50
+Blue d'hide vambraces	Ranged=50
+Boots of Brimstone	Slayer=44,Defence=70,Ranged=70,Magic=70
+Boots of stone	Slayer=44
+Bow of Faerdhinen	Ranged=80,Agility=70
+Bow of Faerdhinen (c)	Ranged=80,Agility=70
+Burning claws	Attack=60
+Coif	Ranged=20
+Confliction gauntlets	Hitpoints=90
+Craw's bow	Ranged=60
+Crimson kisten	Attack=60,Strength=85
+Crystal body	Defence=70,Agility=50
+Crystal bow	Ranged=70,Agility=50
+Crystal halberd	Attack=70,Strength=35,Agility=50
+Crystal helm	Defence=70,Agility=50
+Crystal legs	Defence=70,Agility=50
+Crystal shield	Defence=70,Agility=50
+Dark bow	Ranged=60
+Dharok's greataxe	Attack=70,Strength=70
+Dharok's helm	Defence=70
+Dharok's platebody	Defence=70
+Dharok's platelegs	Defence=70
+Dinh's bulwark	Attack=75,Defence=75
+Dizana's quiver	Ranged=75
+Dragon axe	Attack=60
+Dragon battleaxe	Attack=60
+Dragon boots	Defence=60
+Dragon chainbody	Defence=60
+Dragon claws	Attack=60
+Dragon crossbow	Ranged=64
+Dragon dagger	Attack=60
+Dragon dagger(p)	Attack=60
+Dragon dagger(p+)	Attack=60
+Dragon dagger(p++)	Attack=60
+Dragon defender	Defence=60
+Dragon full helm	Defence=60
+Dragon hunter crossbow	Ranged=70
+Dragon hunter lance	Attack=78
+Dragon hunter wand	Magic=65
+Dragon kiteshield	Defence=60
+Dragon longsword	Attack=60
+Dragon mace	Attack=60
+Dragon med helm	Defence=60
+Dragon pickaxe	Attack=60
+Dragon platebody	Defence=60
+Dragon platelegs	Defence=60
+Dragon plateskirt	Defence=60
+Dragon scimitar	Attack=60
+Dragon shortsword	Attack=60
+Dragon sq shield	Defence=60
+Dragon warhammer	Strength=60
+Dragonfire shield	Defence=75
+Dragonfire ward	Ranged=70,Defence=75
+Dual macuahuitl	Attack=70,Strength=75
+Dust battlestaff	Attack=30,Magic=30
+Earth battlestaff	Attack=30,Magic=30
+Eclipse Moon chestplate	Defence=50,Ranged=75
+Eclipse Moon helm	Defence=50,Ranged=75
+Eclipse Moon tassets	Defence=50,Ranged=75
+Eclipse atlatl	Ranged=75,Attack=50,Strength=50
+Elder maul	Attack=75,Strength=75
+Elidinis' ward	Magic=80,Defence=80,Prayer=80
+Elidinis' ward (f)	Magic=80,Defence=80,Prayer=80
+Elite void robe	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Elite void top	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Elysian spirit shield	Defence=75,Prayer=75
+Emberlight	Attack=77
+Eternal boots	Defence=75,Magic=75
+Farseer helm	Defence=45
+Ferocious gloves	Attack=80,Defence=80
+Fighter torso	Defence=40
+Fire battlestaff	Attack=30,Magic=30
+Ghrazi rapier	Attack=80
+Glacial temotli	Attack=55
+Granite boots	Defence=50
+Granite hammer	Attack=50,Strength=50
+Granite maul	Attack=50
+Granite shield	Strength=50,Defence=50
+Green d'hide body	Ranged=40,Defence=40
+Green d'hide chaps	Ranged=40
+Green d'hide vambraces	Ranged=40
+Guardian boots	Defence=75
+Guthan's chainskirt	Defence=70
+Guthan's helm	Defence=70
+Guthan's platebody	Defence=70
+Guthan's warspear	Attack=70
+Guthix bracers	Ranged=70
+Guthix cape	Magic=60
+Guthix chaps	Ranged=70
+Guthix coif	Ranged=70,Defence=40
+Guthix d'hide body	Ranged=70,Defence=40
+Guthix d'hide boots	Ranged=70,Defence=40
+Guthix d'hide shield	Ranged=70,Defence=40
+Heavy ballista	Ranged=75
+Helm of Neitiznot	Defence=55
+Holy sandals	Prayer=31
+Holy sanguinesti staff	Magic=82
+Hunters' sunlight crossbow	Ranged=66,Hunter=50
+Iban's staff	Magic=50,Attack=50
+Iban's staff (u)	Magic=50,Attack=50
+Ice ancient sceptre	Magic=75,Strength=60,Attack=50
+Imbued Guthix cape	Magic=75
+Imbued Saradomin cape	Magic=75
+Imbued Zamorak cape	Magic=75
+Infinity boots	Magic=50,Defence=25
+Infinity bottoms	Magic=50,Defence=25
+Infinity gloves	Magic=50,Defence=25
+Infinity hat	Magic=50,Defence=25
+Infinity top	Magic=50,Defence=25
+Inquisitor's great helm	Defence=30,Strength=70
+Inquisitor's hauberk	Defence=30,Strength=70
+Inquisitor's mace	Attack=80
+Inquisitor's plateskirt	Defence=30,Strength=70
+Karil's coif	Ranged=70,Defence=70
+Karil's leatherskirt	Ranged=70,Defence=70
+Karil's leathertop	Ranged=70,Defence=70
+Keris partisan	Attack=65
+Keris partisan of breaching	Attack=80
+Keris partisan of corruption	Attack=80
+Keris partisan of the sun	Attack=80
+Kodai wand	Magic=80
+Lava battlestaff	Attack=30,Magic=30
+Lunar staff	Magic=65,Defence=40
+Magic longbow	Ranged=50
+Magic shortbow	Ranged=50
+Magic shortbow (i)	Ranged=50
+Magma helm	Defence=75
+Malediction ward	Defence=60
+Maple longbow	Ranged=30
+Maple shortbow	Ranged=30
+Masori body	Ranged=80,Defence=30
+Masori body (f)	Ranged=80,Defence=80
+Masori chaps	Ranged=80,Defence=30
+Masori chaps (f)	Ranged=80,Defence=80
+Masori mask	Ranged=80,Defence=30
+Masori mask (f)	Ranged=80,Defence=80
+Mist battlestaff	Attack=30,Magic=30
+Mithril 2h sword	Attack=20
+Mithril axe	Attack=20
+Mithril battleaxe	Attack=20
+Mithril chainbody	Defence=20
+Mithril dagger	Attack=20
+Mithril defender	Attack=20,Defence=20
+Mithril full helm	Defence=20
+Mithril kiteshield	Defence=20
+Mithril longsword	Attack=20
+Mithril mace	Attack=20
+Mithril med helm	Defence=20
+Mithril pickaxe	Attack=20
+Mithril platebody	Defence=20
+Mithril platelegs	Defence=20
+Mithril plateskirt	Defence=20
+Mithril scimitar	Attack=20
+Mithril shortsword	Attack=20
+Mithril sq shield	Defence=20
+Mud battlestaff	Attack=30,Magic=30
+Mystic air staff	Magic=40,Attack=40
+Mystic boots	Magic=40,Defence=20
+Mystic earth staff	Magic=40,Attack=40
+Mystic fire staff	Magic=40,Attack=40
+Mystic gloves	Magic=40,Defence=20
+Mystic hat	Magic=40,Defence=20
+Mystic robe bottom	Magic=40,Defence=20
+Mystic robe top	Magic=40,Defence=20
+Mystic water staff	Magic=40,Attack=40
+Necklace of anguish	Hitpoints=75
+Neitiznot faceguard	Defence=70
+Nightmare staff	Magic=72,Hitpoints=50
+Noxious halberd	Attack=80
+Obsidian helmet	Defence=60
+Obsidian platebody	Defence=60
+Obsidian platelegs	Defence=60
+Occult necklace	Magic=70
+Odium ward	Defence=60
+Osmumten's fang	Attack=82
+Pegasian boots	Ranged=75,Defence=75
+Primordial boots	Defence=75,Strength=75
+Proselyte cuisse	Defence=30,Prayer=20
+Proselyte hauberk	Defence=30,Prayer=20
+Proselyte sallet	Defence=30,Prayer=20
+Proselyte tasset	Defence=30,Prayer=20
+Purging staff	Magic=77,Attack=50
+Ranger boots	Ranged=40
+Red chinchompa	Ranged=55
+Red d'hide body	Ranged=60,Defence=40
+Red d'hide chaps	Ranged=60
+Red d'hide vambraces	Ranged=60
+Ring of suffering	Hitpoints=75
+Ring of suffering (i)	Hitpoints=75
+Ring of suffering (r)	Hitpoints=75
+Ring of suffering (ri)	Hitpoints=75
+Rune 2h sword	Attack=40
+Rune axe	Attack=40
+Rune battleaxe	Attack=40
+Rune chainbody	Defence=40
+Rune crossbow	Ranged=61
+Rune dagger	Attack=40
+Rune defender	Attack=40,Defence=40
+Rune full helm	Defence=40
+Rune kiteshield	Defence=40
+Rune longsword	Attack=40
+Rune mace	Attack=40
+Rune med helm	Defence=40
+Rune pickaxe	Attack=40
+Rune platebody	Defence=40
+Rune platelegs	Defence=40
+Rune plateskirt	Defence=40
+Rune scimitar	Attack=40
+Rune shortsword	Attack=40
+Rune sq shield	Defence=40
+Rune thrownaxe	Ranged=40
+Sanguinesti staff	Magic=82
+Saradomin bracers	Ranged=70
+Saradomin cape	Magic=60
+Saradomin chaps	Ranged=70
+Saradomin coif	Ranged=70,Defence=40
+Saradomin d'hide body	Ranged=70,Defence=40
+Saradomin d'hide boots	Ranged=70,Defence=40
+Saradomin d'hide shield	Ranged=70,Defence=40
+Saradomin godsword	Attack=75
+Scorching bow	Ranged=77
+Scythe of Vitur	Attack=80,Strength=90
+Serpentine helm	Defence=75
+Shadow ancient sceptre	Magic=75,Strength=60,Attack=50
+Slayer helmet	Defence=10
+Slayer helmet (i)	Defence=10
+Slayer's staff	Magic=50,Slayer=55
+Slayer's staff (e)	Magic=75,Slayer=55
+Smoke ancient sceptre	Magic=75,Strength=60,Attack=50
+Smoke battlestaff	Attack=30,Magic=30
+Snakeskin boots	Ranged=30,Defence=30
+Soulreaper axe	Attack=80,Strength=80
+Spectral spirit shield	Defence=75,Prayer=70,Magic=65
+Staff of the Dead	Magic=75,Attack=75
+Steam battlestaff	Attack=30,Magic=30
+Steel 2h sword	Attack=5
+Steel axe	Attack=5
+Steel battleaxe	Attack=5
+Steel chainbody	Defence=5
+Steel dagger	Attack=5
+Steel defender	Attack=5,Defence=5
+Steel full helm	Defence=5
+Steel kiteshield	Defence=5
+Steel longsword	Attack=5
+Steel mace	Attack=5
+Steel med helm	Defence=5
+Steel pickaxe	Attack=5
+Steel platebody	Defence=5
+Steel platelegs	Defence=5
+Steel plateskirt	Defence=5
+Steel scimitar	Attack=5
+Steel shortsword	Attack=5
+Steel sq shield	Defence=5
+Tanzanite helm	Defence=75
+Thammaron's sceptre	Magic=60
+Torag's helm	Defence=70
+Torag's platebody	Defence=70
+Torag's platelegs	Defence=70
+Tormented bracelet	Hitpoints=75
+Torva full helm	Defence=80
+Torva platebody	Defence=80
+Torva platelegs	Defence=80
+Toxic Staff of the Dead	Magic=75,Attack=75
+Toxic blowpipe	Ranged=75
+Trident of the Seas	Magic=75
+Trident of the Seas (e)	Magic=75
+Trident of the Swamp	Magic=78
+Trident of the Swamp (e)	Magic=78
+Tumeken's shadow	Magic=85
+Twinflame staff	Magic=60
+Twisted bow	Ranged=85
+Twisted buckler	Ranged=75,Defence=75
+Ursine chainmace	Attack=70
+Venator bow	Ranged=80
+Verac's brassard	Defence=70
+Verac's flail	Attack=70
+Verac's helm	Defence=70
+Verac's plateskirt	Defence=70
+Viggora's chainmace	Attack=60
+Virtus mask	Magic=78,Defence=75
+Virtus robe bottom	Magic=78,Defence=75
+Virtus robe top	Magic=78,Defence=75
+Void knight gloves	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Void knight robe	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Void knight top	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Void mage helm	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Void melee helm	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Void ranger helm	Attack=42,Ranged=42,Strength=42,Magic=42,Defence=42,Hitpoints=42,Prayer=22
+Voidwaker	Attack=75
+Warrior helm	Defence=45
+Water battlestaff	Attack=30,Magic=30
+Webweaver bow	Ranged=70
+Willow longbow	Ranged=20
+Willow shortbow	Ranged=20
+Xerician hat	Magic=20,Defence=10
+Xerician robe	Magic=20,Defence=10
+Xerician top	Magic=20,Defence=10
+Zamorak bracers	Ranged=70
+Zamorak cape	Magic=60
+Zamorak chaps	Ranged=70
+Zamorak coif	Ranged=70,Defence=40
+Zamorak d'hide body	Ranged=70,Defence=40
+Zamorak d'hide boots	Ranged=70,Defence=40
+Zamorak d'hide shield	Ranged=70,Defence=40
+Zamorak godsword	Attack=75
+Zamorakian hasta	Attack=70
+Zamorakian spear	Attack=70
+Zaryte crossbow	Ranged=80
+Zaryte vambraces	Ranged=80,Defence=45
+Zombie axe	Attack=65
