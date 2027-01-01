@@ -30,6 +30,14 @@ final class Catalog {
             return section.equalsIgnoreCase("Gear");
         }
 
+        boolean equipment() {
+            return gear()
+                    || section.equalsIgnoreCase("Switches")
+                    || section.equalsIgnoreCase("Switch")
+                    || section.equalsIgnoreCase("Special")
+                    || section.equalsIgnoreCase("Special attack");
+        }
+
         boolean store() {
             return section.equalsIgnoreCase("Store") || section.equalsIgnoreCase("Loot");
         }
@@ -274,6 +282,18 @@ final class Catalog {
         String[] fields = raw.strip().split("\t", -1);
         require(fields.length == 3 && fields[0].equals("BTP1"), "Paste a Bank Tag Packs export");
         return custom(key, fields[1], fields[2]);
+    }
+
+    // The data interchange format stays lossless. Interactive views omit historical
+    // stack targets, even for packs created before low-stock reminders existed.
+    String displayDefinition(Pack pack) {
+        List<Slot> slots = new ArrayList<>();
+        for (Slot slot : pack.slots)
+            slots.add(
+                    slot.amount > 1 && slot.choices.stream().allMatch(id -> Restock.stack(this, id))
+                            ? new Slot(slot.section, slot.choices, 1, slot.optional)
+                            : slot);
+        return serialize(slots);
     }
 
     String describe(Slot s) {

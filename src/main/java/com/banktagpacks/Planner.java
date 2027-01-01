@@ -71,6 +71,21 @@ final class Planner {
         }
     }
 
+    static String stockDetails(Catalog c, Plan plan, Stock s, Entry e) {
+        if (Restock.stack(c, e.item)) return Restock.stackStatus(c, e.item, plan, s);
+        if (!s.known) return "Open bank to check";
+        // Exclude stock already allocated to an earlier slot. 'need' is the goal
+        // after carried items, including any units not available for withdrawal.
+        long missing = Math.max(0L, e.target - e.owned);
+        return s.bank(e.item)
+                + " banked · "
+                + s.carried(e.item)
+                + " carried · "
+                + (e.need - missing)
+                + " to take"
+                + (missing > 0 ? " · " + missing + " short" : "");
+    }
+
     // One checklist row can supply several physical cells without multiplying its target.
     static final class Cell {
         final Entry entry;
@@ -100,7 +115,17 @@ final class Planner {
         final Map<Integer, Integer> grid = new TreeMap<>();
         final NavigableMap<Integer, Cell> cells = new TreeMap<>();
         int ready, required, found, upgrades, inventory;
+        int trips, runeReminder, ammoReminder;
+        final Map<Integer, Integer> wornUpgrades = new LinkedHashMap<>();
         boolean truncated;
+
+        boolean fits() {
+            return inventory <= 28 && !truncated;
+        }
+
+        boolean ready() {
+            return required > 0 && required == ready && fits();
+        }
 
         int[] bankThresholds() {
             int[] values = new int[cells.isEmpty() ? 0 : cells.lastKey() + 1];
@@ -126,6 +151,8 @@ final class Planner {
         }
 
         String summary() {
+            if (inventory > 28) return inventory + "/28 slots · over";
+            if (truncated) return "Layout too large";
             return required == 0
                     ? found + "/" + rows.size() + " held"
                     : ready + "/" + required + " ready";
@@ -218,6 +245,10 @@ final class Planner {
     }
 
     Plan plan(Pack p, Book b, Stock s) {
+        return plan(p, b, s, -1);
+    }
+
+    private Plan plan(Pack p, Book b, Stock s, int spare) {
         Pref f = b.pref(p);
         Mode mode = b.mode(p);
         Shape shape = b.shape(p);
@@ -225,7 +256,10 @@ final class Planner {
         out.eligibleOnly = mode == Mode.Best || mode == Mode.Personal;
         boolean strict = mode == Mode.Banked || mode == Mode.Best || mode == Mode.Personal;
         boolean twoHanded = false;
-        int spare = -1;
+        boolean fallbackCape = false;
+        out.trips = Math.max(1, Math.min(999, f.trips));
+        out.runeReminder = b.runeReminder;
+        out.ammoReminder = b.ammoReminder;
         Map<Integer, Long> used = new HashMap<>();
         List<Slot> rows = new ArrayList<>(p.slots);
         for (int id : b.always)
@@ -234,6 +268,7 @@ final class Planner {
         for (int i = 0; i < rows.size(); i++) {
             Slot row = rows.get(i);
             boolean isGear = row.gear();
+            boolean equipment = row.equipment();
             boolean best = mode == Mode.Best || mode == Mode.Personal;
             Integer lock = f.locks.get(i);
             List<Integer> choices = new ArrayList<>();
@@ -245,7 +280,7 @@ final class Planner {
             if (choices.isEmpty()) continue;
             if (!choices.contains(lock)) lock = null;
             int candidate = choices.get(0);
-            boolean matched = false;
+            boolean matched = false, full = false;
             Map<Integer, Integer> resolved = new LinkedHashMap<>();
             for (int item : choices) {
                 List<Integer> family = families.get(item);
@@ -259,24 +294,45 @@ final class Planner {
                 if (f.excluded.contains(real)) real = item;
                 resolved.put(item, real);
                 long have = s.owned(real) - used.getOrDefault(real, 0L);
+                int amount =
+                        Restock.stack(c, real)
+                                ? 1
+                                : Farming.target(c, p, f, row, real) - (i == spare ? 1 : 0);
                 if (have > 0
-                        && (!isGear || allowed(real, s, b))
-                        && (!matched
-                                || have >= row.amount
-                                        && s.owned(resolved.get(candidate))
-                                                        - used.getOrDefault(
-                                                                resolved.get(candidate), 0L)
-                                                < row.amount)) {
+                        && (!equipment || allowed(real, s, b))
+                        && (!matched || !full && have >= amount)) {
                     candidate = item;
+                    full = have >= amount;
                     matched = true;
                 }
             }
             int selected = lock != null ? lock : f.fills.getOrDefault(i, candidate);
-            if (!choices.contains(selected)) selected = candidate;
+            if (!choices.contains(selected)
+                    || lock == null
+                            && matched
+                            && equipment
+                            && !allowed(resolved.get(selected), s, b)) selected = candidate;
+            if (isGear
+                    && lock == null
+                    && matched
+                    && s.known
+                    && !f.ignored.contains(i)
+                    && !Restock.stack(c, resolved.get(candidate))) {
+                // Compare with worn gear even on the first visit, before a saved
+                // baseline exists. Never change the player's outfit or saved lock.
+                for (int j = choices.indexOf(candidate) + 1; j < choices.size(); j++) {
+                    int worn = resolved.get(choices.get(j));
+                    int better = resolved.get(candidate);
+                    if (worn != better && s.worn.containsKey(worn) && s.bank(better) > 0) {
+                        out.wornUpgrades.put(worn, better);
+                        break;
+                    }
+                }
+            }
             int upgrade =
                     best
                                     && matched
-                                    && isGear
+                                    && equipment
                                     && lock == null
                                     && !f.ignored.contains(i)
                                     && choices.indexOf(candidate) < choices.indexOf(selected)
@@ -292,7 +348,7 @@ final class Planner {
                         mode == Mode.Complete || (strict ? s.bank(item) > 0 : s.owned(item) > 0);
                 int equip = s.equipment.getOrDefault(item, -1);
                 if (isGear && best && twoHanded && equip == 5) continue;
-                boolean acceptable = !isGear || allowed(item, s, b);
+                boolean acceptable = !equipment || allowed(item, s, b);
                 if (best && !acceptable) show = false;
                 if (isGear && best && acceptable && s.twoHanded.contains(item) && s.owned(item) > 0)
                     twoHanded = true;
@@ -302,19 +358,18 @@ final class Planner {
                 long previous = used.getOrDefault(item, 0L);
                 if (primary
                         && isGear
-                        && p == c.all.get(p.key)
-                        && p.key.startsWith("b-")
                         && c.name(row.choices.get(0)).contains("quiver")
                         && !c.name(item).contains("quiver")) {
-                    spare = makeRoomForAmmo(p);
+                    fallbackCape = true;
                 }
-                int target = row.amount - (i == spare ? 1 : 0);
+                int target = Farming.target(c, p, f, row, item) - (i == spare ? 1 : 0);
+                int required = Restock.stack(c, item) ? 1 : target;
                 long have = Math.max(0L, s.owned(item) - previous);
                 int need = (int) Math.max(0, target - Math.max(0L, s.carried(item) - previous));
                 if (!optional) {
-                    used.put(item, previous + target);
+                    used.put(item, previous + required);
                     out.required++;
-                    if (acceptable && have >= target) out.ready++;
+                    if (acceptable && have >= required) out.ready++;
                     long price = s.prices.getOrDefault(item, 0L);
                     if (price == 0) out.incompletePrice = true;
                     if (price > (Long.MAX_VALUE - out.price) / target) out.incompletePrice = true;
@@ -339,22 +394,27 @@ final class Planner {
             }
         }
         project(out, shape, mode, b.fixed && shape != Shape.Compact, f, s);
+        if (fallbackCape && spare < 0 && out.inventory == 29) {
+            int food = makeRoomForAmmo(p, out);
+            if (food >= 0) return plan(p, b, s, food);
+        }
         return out;
     }
 
-    // A cape without a quiver puts the second ammo stack in the bag. Adjust the
-    // bundled food target at selection time so the grid and Restock stay in sync.
-    private int makeRoomForAmmo(Pack p) {
+    // Apply the quiver fallback to a full layout, including copies. Do not
+    // reduce a personal food target when the extra ammo already has room.
+    private int makeRoomForAmmo(Pack p, Plan plan) {
         int stacks = 0, food = -1;
-        for (int i = 0; i < p.slots.size(); i++) {
-            Slot slot = p.slots.get(i);
+        for (Entry e : plan.rows) {
+            if (!e.primary || e.slot >= p.slots.size()) continue;
+            Slot slot = p.slots.get(e.slot);
             if (slot.store()) continue;
+            if (ammo(c.name(e.item).toLowerCase(Locale.ROOT))) stacks++;
             String name = c.name(slot.choices.get(0)).toLowerCase(Locale.ROOT);
-            if (ammo(name)) stacks++;
             if (slot.amount > 1
                     && (name.equals("manta ray")
                             || name.equals("anglerfish")
-                            || name.equals("saradomin brew(4)"))) food = i;
+                            || name.equals("saradomin brew(4)"))) food = e.slot;
         }
         return stacks >= 2 ? food : -1;
     }
@@ -365,6 +425,7 @@ final class Planner {
         boolean inventoryView = combined || shape == Shape.Inventory || shape == Shape.Custom;
         int pouchCapacity = 0;
         boolean explicitPouch = false;
+        boolean combat = combined;
         boolean ammoWorn = false, quiver = false;
         // Match core Bank Tags coordinates, including the separate quiver and rune pouch spaces.
         for (Entry e : out.rows) {
@@ -378,6 +439,7 @@ final class Planner {
             else if (name.equals("rune pouch") || name.equals("rune pouch (l)"))
                 pouchCapacity = Math.max(pouchCapacity, 3);
             if (e.section.equalsIgnoreCase("Gear")) {
+                combat = true;
                 if (name.contains("quiver")) quiver = true;
                 if (stock.equipment.getOrDefault(e.item, -1) == 13 || ammo(name)) ammoWorn = true;
             }
@@ -396,42 +458,51 @@ final class Planner {
             boolean side = rack && (!e.primary || storage);
             String name = c.name(e.item).toLowerCase(Locale.ROOT);
             boolean inPouch =
-                    rack
-                            && !side
+                    combat
+                            && e.primary
+                            && !storage
                             && !worn
                             && runes < pouchCapacity
                             && (!explicitPouch || e.section.equalsIgnoreCase("Pouch"))
                             && name.endsWith(" rune");
             int equip = stock.equipment.getOrDefault(e.item, -1);
             int reserved = -1;
-            if (inPouch) reserved = 40 + runes++;
-            if (rack && !side && ammo(name)) {
+            if (inPouch) {
+                if (rack) reserved = 40 + runes;
+                runes++;
+            }
+            if (combat && e.primary && !storage && ammo(name)) {
                 if (worn || !ammoWorn) {
-                    reserved = 10;
+                    if (rack) reserved = 10;
                     ammoWorn = true;
                     worn = true;
                 } else if (quiver && !extraAmmo) {
-                    reserved = 2;
+                    if (rack) reserved = 2;
                     extraAmmo = true;
                     worn = true;
                 }
             }
+            // Capacity always counts the full primary trip. Compact views may
+            // omit missing items, and a saved drag order may change the shape.
+            boolean individual =
+                    Restock.perSlot(c, e.item)
+                            || name.equals("rope")
+                            || name.equals("bucket")
+                            || name.equals("bucket of water")
+                            || name.equals("logs");
+            if ((combat || shape == Shape.Inventory) && e.primary && !worn && !storage && !inPouch)
+                out.inventory =
+                        (int)
+                                Math.min(
+                                        Integer.MAX_VALUE,
+                                        (long) out.inventory + (individual ? e.target : 1));
             if (!fixed && !e.display) continue;
             if (shape == Shape.Categorized && !lastSection.equals(e.section))
                 next = ((next + 7) / 8) * 8;
             lastSection = e.section;
             int count = 1;
             boolean perUnit =
-                    inventoryView
-                            && e.primary
-                            && !worn
-                            && !storage
-                            && !inPouch
-                            && (Restock.perSlot(c, e.item)
-                                    || name.equals("rope")
-                                    || name.equals("bucket")
-                                    || name.equals("bucket of water")
-                                    || name.equals("logs"));
+                    inventoryView && e.primary && !worn && !storage && !inPouch && individual;
             if (perUnit && e.target > 1) {
                 count =
                         Math.min(
@@ -473,7 +544,6 @@ final class Planner {
                 n++;
             }
         }
-        if (combined) out.inventory = inv;
     }
 
     private static boolean ammo(String name) {
@@ -489,7 +559,9 @@ final class Planner {
     void baseline(Pack p, Book b, Stock s) {
         if (!s.known || (b.mode(p) != Mode.Best && b.mode(p) != Mode.Personal)) return;
         for (Entry e : plan(p, b, s).rows)
-            if (e.slot < p.slots.size() && p.slots.get(e.slot).gear() && e.owned > 0 && e.usable)
-                b.change(p).fills.putIfAbsent(e.slot, e.base);
+            if (e.slot < p.slots.size()
+                    && p.slots.get(e.slot).equipment()
+                    && e.owned > 0
+                    && e.usable) b.change(p).fills.putIfAbsent(e.slot, e.base);
     }
 }

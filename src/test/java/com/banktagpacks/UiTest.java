@@ -338,6 +338,81 @@ public class UiTest {
     }
 
     @Test
+    public void temporaryRecentAndFavoritesStayAboveCategoriesWithNoDuplicateRows()
+            throws Exception {
+        session(
+                v -> {
+                    Pack favorite = catalog.all.get("b-vorkath-xbow");
+                    Pack recent = catalog.all.get("b-cox");
+                    v.stock.open = v.stock.known = true;
+                    v.stock.bank.put(favorite.icon(), 1);
+                    v.stock.bank.put(recent.icon(), 1);
+                    v.open(favorite);
+                    button(v, "☆ Save").doClick(0);
+                    v.open(recent);
+                    v.go(0);
+                    paint(v, "shortcuts");
+                    assertTrue(v.book.enabled.isEmpty());
+                    assertEquals(List.of(recent.key, favorite.key), v.book.recent);
+                    List<JLabel> labels = find(v, JLabel.class);
+                    List<String> headlines = new ArrayList<>();
+                    labels.forEach(l -> headlines.add(l.getText()));
+                    assertTrue(headlines.contains("FAVORITES"));
+                    assertTrue(headlines.indexOf("FAVORITES") < headlines.indexOf("RECENT"));
+                    assertTrue(headlines.indexOf("RECENT") < headlines.indexOf("CATEGORIES"));
+                    assertEquals(
+                            1,
+                            find(v, JButton.class).stream()
+                                    .filter(x -> favorite.label().equals(x.getActionCommand()))
+                                    .count());
+                    button(v, favorite.label()).doClick(0);
+                    assertEquals(favorite.key, v.detail);
+                });
+    }
+
+    @Test
+    public void stackRemindersAndTripControlsFitTheSidebarWithoutQuantities() throws Exception {
+        session(
+                v -> {
+                    Pack p =
+                            v.book.save(
+                                    catalog,
+                                    "trip",
+                                    "Outing",
+                                    "Kit=713*Death rune;520*Diamond dragon bolts (e);19*Manta ray");
+                    v.stock.open = v.stock.known = true;
+                    v.stock.bank.put(catalog.id("Death rune"), 77);
+                    v.stock.bank.put(catalog.id("Diamond dragon bolts (e)"), 200);
+                    v.stock.bag.put(catalog.id("Diamond dragon bolts (e)"), 5);
+                    v.stock.bank.put(catalog.id("Manta ray"), 4);
+                    v.inspect(p);
+                    paint(v, "reminders");
+                    assertTrue(button(v, "Compare").isEnabled());
+                    assertTrue(button(v, "Plan 1 trip").isEnabled());
+                    String death = button(v, "Death rune").getToolTipText();
+                    assertTrue(death.contains("Restock"));
+                    assertFalse(death.matches(".*[0-9].*"));
+                    String bolts = button(v, "Diamond dragon bolts (e)").getToolTipText();
+                    assertTrue(bolts.contains("Top up"));
+                    assertFalse(bolts.matches(".*[0-9].*"));
+                    assertTrue(
+                            button(v, "Manta ray")
+                                    .getToolTipText()
+                                    .contains("4 to take · 15 short"));
+                    assertTrue(
+                            find(v, JLabel.class).stream()
+                                    .noneMatch(
+                                            l ->
+                                                    "77/713".equals(l.getToolTipText())
+                                                            || "205/520"
+                                                                    .equals(l.getToolTipText())));
+                    v.inspect(catalog.all.get("r-herb-runs-all-patches"));
+                    paint(v, "patch controls");
+                    assertTrue(button(v, "10 patches").isEnabled());
+                });
+    }
+
+    @Test
     public void importIsPrivateAndCustomNavigationIsReversible() throws Exception {
         session(
                 v -> {

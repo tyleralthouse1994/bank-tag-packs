@@ -67,6 +67,9 @@ final class Book {
     static final class Pref {
         String folder = "", note = "", name = "", edit = "", base = "";
         int icon;
+        // A zero patch count keeps the suggested route for a newly installed pack.
+        int trips = 1, patches;
+        String farmTemplate = "";
         Mode mode;
         Shape shape;
         Map<Integer, Integer> locks = new HashMap<>(),
@@ -97,6 +100,7 @@ final class Book {
             showTargets = true;
     boolean levelCheck = true, hideWild, notifications = true;
     int recentCount = 5, iconSize = 24;
+    int runeReminder = 100, ammoReminder = 50;
     List<String> recent = new ArrayList<>(), history = new ArrayList<>();
     Set<String> enabled = new LinkedHashSet<>(),
             pinned = new LinkedHashSet<>(),

@@ -181,6 +181,41 @@ final class Tools {
         v.switchPage(name);
     }
 
+    private static JSpinner quantity(int value, int min, int max) {
+        return new JSpinner(
+                new SpinnerNumberModel(Math.max(min, Math.min(value, max)), min, max, 1));
+    }
+
+    private static boolean valid(LibraryPanel v, JSpinner... fields) {
+        try {
+            for (JSpinner field : fields) field.commitEdit();
+            return true;
+        } catch (java.text.ParseException ex) {
+            tell(v, "Use whole numbers within the displayed range.");
+            return false;
+        }
+    }
+
+    static void tripPlan(LibraryPanel v, Pack p, Plan plan) {
+        Pref pref = v.book.pref(p);
+        int count = Farming.patches(p, pref);
+        JSpinner trips = quantity(plan.trips, 1, 999);
+        JSpinner patches = quantity(count, 1, 28);
+        Object[] controls = {
+            form("Trips to prepare (1–999)", trips),
+            "Review totals in Restock. The layout always packs one trip.",
+            count == 0 ? "" : form("Patches per run (1–28)", patches),
+            count == 0 ? "" : "Choose the route you can access. Personal total overrides are kept."
+        };
+        if (!ok(v, p.label(), controls) || !valid(v, trips, patches)) return;
+        v.apply(
+                () -> {
+                    Pref settings = v.book.change(p);
+                    settings.trips = (Integer) trips.getValue();
+                    if (count > 0) settings.patches = (Integer) patches.getValue();
+                });
+    }
+
     static void settings(LibraryPanel v) {
         Book b = v.book;
         JComboBox<Scope> scope = combo(Scope.values(), b.scope);
@@ -201,6 +236,8 @@ final class Tools {
         JCheckBox charges = new JCheckBox("Use low charges first", b.lowCharges);
         JCheckBox levels = new JCheckBox("Check known gear levels", b.levelCheck);
         JCheckBox wild = new JCheckBox("Hide Wilderness packs", b.hideWild);
+        JSpinner runes = quantity(b.runeReminder, 0, 999999999);
+        JSpinner ammo = quantity(b.ammoReminder, 0, 999999999);
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab(
                 "Library",
@@ -247,6 +284,18 @@ final class Tools {
         help.setAlignmentX(Component.LEFT_ALIGNMENT);
         pack.add(help);
         tabs.addTab("Layout", pack);
+        JPanel thresholds = column();
+        JPanel limits = form("Runes", runes, "Ammunition", ammo);
+        limits.setMaximumSize(new Dimension(Integer.MAX_VALUE, limits.getPreferredSize().height));
+        limits.setAlignmentX(Component.LEFT_ALIGNMENT);
+        thresholds.add(limits);
+        thresholds.add(
+                new JLabel(
+                        "<html><br>Remind me at or below these amounts.<br>Use zero for empty"
+                            + " stacks only.<br><br>Restock when total stock is low.<br>Top up when"
+                            + " carried stock is low and more is banked.<br>These reminders never"
+                            + " change withdrawal quantities.</html>"));
+        tabs.addTab("Restock", thresholds);
         JPanel extras =
                 form(
                         v.button(
@@ -270,9 +319,12 @@ final class Tools {
                                     if (current(v, b)) importPack(v);
                                 }));
         tabs.addTab("Tools", extras);
-        if (!ok(v, "Bank Tag Packs  /  " + v.page, tabs) || b != v.book) return;
+        if (!ok(v, "Bank Tag Packs  /  " + v.page, tabs) || b != v.book || !valid(v, runes, ammo))
+            return;
         v.apply(
                 () -> {
+                    b.runeReminder = (Integer) runes.getValue();
+                    b.ammoReminder = (Integer) ammo.getValue();
                     b.scope = (Scope) scope.getSelectedItem();
                     b.palette = (Palette) theme.getSelectedItem();
                     b.account = (Account) account.getSelectedItem();
@@ -527,8 +579,13 @@ final class Tools {
                         "Move",
                         "Combine",
                         "Reset",
+                        "Compare",
                         "Cancel");
-        if (a < 0 || a == 6) return;
+        if (a < 0 || a == 7) return;
+        if (a == 6) {
+            Comparison.show(v, packs);
+            return;
+        }
         if (a == 3) move(v, packs);
         else if (a == 4) {
             try {
@@ -615,7 +672,7 @@ final class Tools {
         if (a == 3)
             share(
                     v,
-                    v.c.exportPack(p),
+                    v.c.exportPack(v.c.custom(p.key, p.title, v.c.displayDefinition(p))),
                     "Template with quantities and alternatives. Personal notes, locks and grid"
                             + " positions stay private.");
         if (a == 4) {
@@ -690,7 +747,7 @@ final class Tools {
                 area(
                         original == null
                                 ? "Tools=Spade\nTravel=Teleport to house"
-                                : original.definition.replace("/", "\n"),
+                                : v.c.displayDefinition(original).replace("/", "\n"),
                         9);
         JTextField search = new JTextField();
         DefaultListModel<String> model = new DefaultListModel<>();
@@ -744,6 +801,7 @@ final class Tools {
                                 .map(String::strip)
                                 .collect(Collectors.joining("/"));
                 Pack draft = checked(v.c.custom(key, title.getText(), def));
+                if (original != null) draft = restoreStacks(v.c, original, draft);
                 v.mark();
                 Pack source = copy ? original : b.collection.get(key);
                 Pack p = saveEdit(v.c, b, source, draft, false);
@@ -754,6 +812,28 @@ final class Tools {
                 tell(v, ex.getMessage());
             }
         }
+    }
+
+    // Editing a name, order or unrelated item must preserve hidden data in a
+    // personal template. No historical stack target is used as a withdrawal goal.
+    static Pack restoreStacks(Catalog c, Pack source, Pack draft) {
+        List<Slot> slots = new ArrayList<>(draft.slots);
+        matchesByChoice(source.slots, slots)
+                .forEach(
+                        (from, to) -> {
+                            Slot old = source.slots.get(from), next = slots.get(to);
+                            if (old.amount > 1
+                                    && next.amount == 1
+                                    && old.choices.stream().allMatch(id -> Restock.stack(c, id)))
+                                slots.set(
+                                        to,
+                                        new Slot(
+                                                next.section,
+                                                next.choices,
+                                                old.amount,
+                                                next.optional));
+                        });
+        return checked(c.custom(draft.key, draft.title, c.serialize(slots)));
     }
 
     private static Pack checked(Pack draft) {
@@ -805,6 +885,9 @@ final class Tools {
         Pref f = b.change(draft);
         if (!source.key.equals(draft.key)) {
             f.icon = old.icon;
+            f.trips = old.trips;
+            f.patches = old.patches;
+            if (Farming.patches(source, old) > 0) f.farmTemplate = Farming.template(source, old);
             f.mode = old.mode;
             f.shape = old.shape;
             f.note = old.note;
@@ -1043,6 +1126,8 @@ final class Tools {
         JCheckBox exclude =
                 new JCheckBox("Exclude from entire pack", b.pref(p).excluded.contains(e.base));
         String name = v.c.name(e.item);
+        boolean stack = Restock.stack(v.c, e.item);
+        Plan plan = v.planner.plan(p, b, v.stock);
         int act =
                 choice(
                         v,
@@ -1051,16 +1136,11 @@ final class Tools {
                             form(
                                     "Lock choice",
                                     pin,
-                                    "Target quantity",
-                                    quantity,
+                                    stack ? "Reminder" : "Target quantity",
+                                    stack ? new JLabel("Settings → Restock") : quantity,
                                     optional,
                                     exclude),
-                            "In bank "
-                                    + v.stock.bank(e.item)
-                                    + "    Carried "
-                                    + v.stock.carried(e.item)
-                                    + "    To take "
-                                    + e.need
+                            stockDetails(v.c, plan, v.stock, e)
                         },
                         "Save",
                         "Duplicate",
@@ -1135,6 +1215,7 @@ final class Tools {
                     actual = variant;
                     break;
                 }
+        if (Restock.stack(v.c, actual)) return v.c.name(actual);
         String stats = v.stock.stats.get(actual);
         return v.c.name(actual)
                 + "   ·   "
@@ -1143,6 +1224,27 @@ final class Tools {
                 + v.stock.carried(actual)
                 + " carried"
                 + (stats == null ? "" : "\n" + stats);
+    }
+
+    static void wornUpgrades(LibraryPanel v, Plan plan) {
+        StringJoiner lines = new StringJoiner("\n\n");
+        plan.wornUpgrades.forEach(
+                (current, next) ->
+                        lines.add(
+                                "Worn  ·  "
+                                        + v.c.name(current)
+                                        + "\nBanked  ·  "
+                                        + gearSummary(v, next)));
+        JTextArea details = area(lines.toString(), Math.min(14, plan.wornUpgrades.size() * 5));
+        details.setEditable(false);
+        details.setCaretPosition(0);
+        tell(
+                v,
+                new Object[] {
+                    "Higher-ranked choices you already own",
+                    new JScrollPane(details),
+                    "Based on pack order and known requirements. Check your combat style."
+                });
     }
 
     static void review(LibraryPanel v, Pack p, Plan plan) {
@@ -1225,8 +1327,8 @@ final class Tools {
         Book b = v.book;
         Pack original = v.c.all.get(p.key);
         if (original == null) return;
-        JTextArea old = area(p.definition.replace("/", "\n"), 7),
-                current = area(original.definition.replace("/", "\n"), 7);
+        JTextArea old = area(v.c.displayDefinition(p).replace("/", "\n"), 7),
+                current = area(v.c.displayDefinition(original).replace("/", "\n"), 7);
         old.setEditable(false);
         current.setEditable(false);
         int a =
@@ -1304,8 +1406,9 @@ final class Tools {
                                         + " · "
                                         + e.section
                                         + " · "
-                                        + e.target
-                                        + " needed"
+                                        + (Restock.stack(v.c, e.item)
+                                                ? Restock.stackStatus(v.c, e.item, plan, v.stock)
+                                                : e.target + " needed")
                                         + (style == null ? "" : " · " + style));
                         button.setForeground(e.owned > 0 ? v.accent : v.dim);
                         if (v.host != null) {
@@ -1446,6 +1549,12 @@ final class Tools {
                 (id, count) -> {
                     String item = v.c.name(id);
                     String n = item.toLowerCase(Locale.ROOT);
+                    if (Restock.stack(v.c, id)) {
+                        if (!used.contains(id))
+                            model.addRow(
+                                    new Object[] {item, null, "Outside current pack selections"});
+                        return;
+                    }
                     if (!used.contains(id))
                         model.addRow(new Object[] {item, count, "Outside current pack selections"});
                     if (n.matches(
@@ -1475,7 +1584,12 @@ final class Tools {
                                 });
                 });
         for (int id : v.stock.empty)
-            model.addRow(new Object[] {v.c.name(id), 0, "Empty placeholder · check if reserved"});
+            model.addRow(
+                    new Object[] {
+                        v.c.name(id),
+                        Restock.stack(v.c, id) ? null : 0,
+                        "Empty placeholder · check if reserved"
+                    });
         JTable rows = new JTable(model);
         rows.setAutoCreateRowSorter(true);
         rows.getColumnModel().getColumn(2).setPreferredWidth(360);

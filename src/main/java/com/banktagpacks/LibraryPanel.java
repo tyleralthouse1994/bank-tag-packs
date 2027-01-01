@@ -171,11 +171,10 @@ final class LibraryPanel extends PluginPanel {
                 Pack p = book.collection.get(id);
                 if (p == null) continue;
                 planner.baseline(p, book, data);
-                if (visit
-                        && book.notifications
-                        && book.active(p)
-                        && (book.mode(p) == Mode.Best || book.mode(p) == Mode.Personal))
-                    suggestions += planner.plan(p, book, data).upgrades;
+                if (visit && book.notifications && book.active(p)) {
+                    Plan plan = planner.plan(p, book, data);
+                    suggestions += plan.upgrades + plan.wornUpgrades.size();
+                }
             }
             if (suggestions > 0) notice = suggestions + " gear upgrades · see Tools";
             if (before != book.prefs.values().stream().mapToInt(f -> f.fills.size()).sum()) save();
@@ -571,9 +570,9 @@ final class LibraryPanel extends PluginPanel {
             if (filter.equals("Ready") || filter.equals("Upgrades") || budget > 0) {
                 if (!stock.known) continue;
                 Plan plan = planner.plan(p, book, stock);
-                if (filter.equals("Ready") && (plan.required == 0 || plan.ready < plan.required))
+                if (filter.equals("Ready") && !plan.ready()) continue;
+                if (filter.equals("Upgrades") && plan.upgrades == 0 && plan.wornUpgrades.isEmpty())
                     continue;
-                if (filter.equals("Upgrades") && plan.upgrades == 0) continue;
                 if (budget > 0 && (plan.incompletePrice || plan.price > budget)) continue;
             }
             result.add(p);
@@ -664,19 +663,35 @@ final class LibraryPanel extends PluginPanel {
                         && keyword.isEmpty()
                         && budget == 0
                         && !bulk;
+        Set<String> shortcuts = new HashSet<>();
+        if (root && !book.favorites.isEmpty()) {
+            List<Pack> favorites =
+                    book.favorites.stream()
+                            .map(book.collection::get)
+                            .filter(Objects::nonNull)
+                            .filter(p -> !book.hidden.contains(p.key))
+                            .limit(3)
+                            .collect(Collectors.toList());
+            if (!favorites.isEmpty()) addRow(list, label("FAVORITES", gold, 10));
+            for (Pack p : favorites) {
+                shortcuts.add(p.key);
+                JButton favorite = packButton(p, p.label(), listWidth(), () -> inspect(p));
+                favorite.setForeground(gold);
+                addRow(list, favorite);
+            }
+        }
         if (root && book.recentCount > 0 && !book.recent.isEmpty()) {
-            addRow(list, label("RECENT", dim, 10));
-            book.recent.stream()
-                    .limit(3)
-                    .map(book.collection::get)
-                    .filter(Objects::nonNull)
-                    .filter(p -> !book.hidden.contains(p.key))
-                    .forEach(
-                            p ->
-                                    addRow(
-                                            list,
-                                            packButton(
-                                                    p, p.label(), listWidth(), () -> inspect(p))));
+            List<Pack> recent =
+                    book.recent.stream()
+                            .map(book.collection::get)
+                            .filter(Objects::nonNull)
+                            .filter(p -> !book.hidden.contains(p.key))
+                            .filter(p -> !shortcuts.contains(p.key))
+                            .limit(3)
+                            .collect(Collectors.toList());
+            if (!recent.isEmpty()) addRow(list, label("RECENT", dim, 10));
+            for (Pack p : recent)
+                addRow(list, packButton(p, p.label(), listWidth(), () -> inspect(p)));
         }
         if (root) addRow(list, label("CATEGORIES", dim, 10));
         Map<String, List<Pack>> groups = new TreeMap<>();
@@ -843,7 +858,7 @@ final class LibraryPanel extends PluginPanel {
                                 Comparator.comparingDouble(
                                         p -> {
                                             Plan candidate = planner.plan(p, book, stock);
-                                            return candidate.required == 0
+                                            return candidate.required == 0 || !candidate.fits()
                                                     ? -1.0
                                                     : (double) candidate.ready / candidate.required
                                                             - (double) p.scope / 100;
@@ -896,7 +911,7 @@ final class LibraryPanel extends PluginPanel {
         // Keep reserved cells available for redeposits while Bank Tags is open.
         if (host != null)
             host.open(profile, p.key, result.layout(true, stock), strict, result.bankThresholds());
-        if (enabled) {
+        if (book.recentCount > 0 || enabled) {
             remember(book.recent, p.key, book.recentCount);
             save();
         }
@@ -972,14 +987,34 @@ final class LibraryPanel extends PluginPanel {
                     list,
                     heading(
                             plan.summary() + (stock.open ? "" : " · last visit"),
-                            plan.ready == plan.required ? accent : gold,
+                            plan.ready() ? accent : gold,
                             12));
-        if (plan.upgrades > 0 && book.notifications)
+        Restock restock = new Restock(c, plan, stock);
+        if (restock.remaining >= 0)
+            addRow(
+                    list,
+                    heading(
+                            restock.tripSummary(c),
+                            restock.remaining < plan.trips ? gold : accent,
+                            11));
+        String reminders = restock.reminders(c);
+        if (!reminders.isEmpty()) addRow(list, heading(reminders, gold, 11));
+        if (!plan.wornUpgrades.isEmpty() && (book.notifications || filter.equals("Upgrades")))
+            addRow(list, button("Owned gear upgrades", () -> Tools.wornUpgrades(this, plan)));
+        if (plan.upgrades > 0 && (book.notifications || filter.equals("Upgrades")))
             addRow(
                     list,
                     primary(
                             plan.upgrades + " upgrades to review",
                             () -> Tools.review(this, p, plan)));
+        int patches = Farming.patches(p, pref);
+        String trips = "Plan " + plan.trips + (plan.trips == 1 ? " trip" : " trips");
+        if (patches > 0) trips = patches + (patches == 1 ? " patch" : " patches");
+        JButton prepare = button(trips, () -> Tools.tripPlan(this, p, plan));
+        prepare.setToolTipText(
+                "Plan supplies for multiple trips"
+                        + (patches > 0 ? " and choose patch count" : ""));
+        addRow(list, line(25, prepare, button("Compare", () -> Comparison.show(this, List.of(p)))));
         addRow(list, button("Preview layout  ·  Restock", () -> Tools.preview(this, p)));
         boolean empty = plan.grid.isEmpty();
         if (empty)
@@ -1015,20 +1050,18 @@ final class LibraryPanel extends PluginPanel {
                                     BorderFactory.createMatteBorder(0, 2, 0, 0, style.edge),
                                     BorderFactory.createEmptyBorder(3, 2, 3, 4)));
             item.setHorizontalAlignment(SwingConstants.LEFT);
+            boolean stack = Restock.stack(c, e.item);
             item.setToolTipText(
                     text
                             + " · "
-                            + stock.bank(e.item)
-                            + " banked · "
-                            + stock.carried(e.item)
-                            + " carried · "
-                            + e.need
-                            + " to take"
+                            + stockDetails(c, plan, stock, e)
+                            + (!e.usable ? " · Requirements not met" : "")
                             + (style == null ? "" : " · " + style));
-            item.setForeground(e.usable ? (e.owned >= e.target ? accent : ink) : gold);
+            item.setForeground(
+                    e.usable ? (e.owned >= (stack ? 1 : e.target) ? accent : ink) : gold);
             item.setBackground(style == null ? tile : style.tile);
             row.add(item);
-            if (book.showTargets) {
+            if (book.showTargets && !stack) {
                 String quantity =
                         !stock.known
                                 ? "×" + e.target
