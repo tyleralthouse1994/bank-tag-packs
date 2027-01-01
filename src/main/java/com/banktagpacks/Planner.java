@@ -427,7 +427,11 @@ final class Planner {
                             && !worn
                             && !storage
                             && !inPouch
-                            && (Restock.perSlot(c, e.item) || name.equals("rope"));
+                            && (Restock.perSlot(c, e.item)
+                                    || name.equals("rope")
+                                    || name.equals("bucket")
+                                    || name.equals("bucket of water")
+                                    || name.equals("logs"));
             if (perUnit && e.target > 1) {
                 count =
                         Math.min(

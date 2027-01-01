@@ -1,6 +1,6 @@
 # Bank Tag Packs
 
-Choose a RuneLite bank layout for a trip, check what you have and open it without rearranging your bank. The catalog includes **1,217 layouts** for bosses, raids, Slayer, clues, skilling, daily runs and supplies.
+Choose a RuneLite bank layout for a trip, check what you have and open it without rearranging your bank. The catalog includes **1,258 layouts** for bosses, raids, Slayer, clues, skilling, daily runs and supplies.
 
 Bank Tag Packs opens a temporary view through RuneLite’s built-in **Bank Tags** plugin. Your existing tags and bank order stay intact. You withdraw, equip and deposit items yourself.
 
@@ -16,7 +16,7 @@ Bank Tag Packs opens a temporary view through RuneLite’s built-in **Bank Tags*
 
 ## Choose what appears
 
-The **Browse** dropdown controls how much of the catalog you see. A new profile starts with **Extended** (481 layouts). Choose **Essential** for 133 layouts or **Complete** for all 1,217. Enabled packs and favorites remain available when you narrow the catalog. Search matches activities, methods, aliases and item names.
+The **Browse** dropdown controls how much of the catalog you see. A new profile starts with **Extended** (507 layouts). Choose **Essential** for 142 layouts or **Complete** for all 1,258. Enabled packs and favorites remain available when you narrow the catalog. Search matches activities, methods, aliases and item names.
 
 The selection mode controls the items **inside** a layout. Set a default under **Settings → Layout** or override it on an individual pack.
 
@@ -34,10 +34,21 @@ Keep **Preserve empty positions** on to leave gaps as items disappear. Choose **
 
 Try **Best** and **Automatic** for a single loadout. The combined layout keeps worn gear on the left and a four-by-seven inventory on the right. Each food or potion occupies one cell per item. A stack of arrows or runes occupies one cell. Spare choices and overflow appear below. In Banked mode the number of repeated icons is limited to the number in the bank. An icon is a planning aid. RuneLite still uses your selected withdrawal quantity.
 
-- The preview uses larger icons with red for melee, green for ranged, blue for magic and gold for supplies. Hover for the item, section and total target. The bank itself uses RuneLite’s usual appearance.
+- The preview and checklist use red for melee, green for ranged, blue for magic and gold for supplies. The Neitiznot faceguard always uses melee red. Shared gear like Barrows gloves follows the selected weapon. Hover for the style and target. The bank itself uses RuneLite’s usual appearance.
 - A divine rune pouch takes one inventory space. Its rune stacks appear below worn gear. A regular pouch is an alternative on suitable three-rune setups. Ammunition uses the equipped slot and a second stack can use the quiver. When Ava’s replaces the quiver in a bundled two-ammo setup, the spare stack takes the place of one food or brew.
 - Search for `toa solo 300`, `toa duo 500 dehydration`, `toa 8 man 350 no keris` or `toa ancients`. The 13 Tombs of Amascut presets assume a pickaxe is stored at the Path of Het. Set one up there before using the layouts. Dehydration presets carry the sun keris and omit brews. The team size and raid level are planning suggestions. Coordinate roles and invocations with your group.
 - **Restock** lists consumables. **Take** accounts for items already carried and the available bank stock. **Short** is what you still lack. Check weapon and equipment charges separately using the refill hints. The plugin does not guess remaining charges from item quantities.
+
+### Find a raid role
+
+Choose **Complete** in the catalog dropdown for every variant. Use **Best** to see a single set of switches. Team sizes describe the group you intend to raid with. Agree on roles before banking.
+
+| Activity | Layouts | Searches to try |
+| --- | --- | --- |
+| Chambers of Xeric | 11 regular, 4 scaled, 11 Challenge Mode | `cox duo`, `cox 3+12 hybrid`, `cox cm trio prep`, `cox cm 5s chins` |
+| Theatre of Blood | 2 entry, 15 normal, 12 Hard Mode | `tob trio freeze`, `tob 4s mdps`, `hmt 4s south`, `hmt 5s range` |
+
+The CoX and ToB layouts include optional anglerfish. Leave one or more in the bank when you need room for a two-handed swap or a raid item. Review [raid roles and spellbooks](RAIDS.md) and [boss loadout notes and sources](BOSSES.md) before personalizing a pack.
 
 ## Make a pack your own
 

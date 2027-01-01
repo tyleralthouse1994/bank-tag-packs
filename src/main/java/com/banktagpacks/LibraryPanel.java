@@ -990,6 +990,7 @@ final class LibraryPanel extends PluginPanel {
                             dim,
                             11));
         addRow(list, label("TRIP CHECKLIST", gold, 10));
+        Map<Entry, GridStyle> colors = GridStyle.classify(c, plan);
         String group = "";
         for (Entry e : plan.rows) {
             if (!e.section.equals(group)) {
@@ -1006,7 +1007,13 @@ final class LibraryPanel extends PluginPanel {
             int height = 30;
             String text = c.name(e.item);
             JButton item = button(text, () -> Tools.slot(this, p, e));
-            item.setBorder(BorderFactory.createEmptyBorder(3, 4, 3, 4));
+            GridStyle style = colors.get(e);
+            item.setBorder(
+                    style == null
+                            ? BorderFactory.createEmptyBorder(3, 4, 3, 4)
+                            : BorderFactory.createCompoundBorder(
+                                    BorderFactory.createMatteBorder(0, 2, 0, 0, style.edge),
+                                    BorderFactory.createEmptyBorder(3, 2, 3, 4)));
             item.setHorizontalAlignment(SwingConstants.LEFT);
             item.setToolTipText(
                     text
@@ -1016,9 +1023,10 @@ final class LibraryPanel extends PluginPanel {
                             + stock.carried(e.item)
                             + " carried · "
                             + e.need
-                            + " to take");
+                            + " to take"
+                            + (style == null ? "" : " · " + style));
             item.setForeground(e.usable ? (e.owned >= e.target ? accent : ink) : gold);
-            item.setBackground(tile);
+            item.setBackground(style == null ? tile : style.tile);
             row.add(item);
             if (book.showTargets) {
                 String quantity =

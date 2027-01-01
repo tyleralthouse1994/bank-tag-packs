@@ -39,6 +39,8 @@ Tools=Hammer;Chisel;?Clockwork/Materials=4*Maple logs;40*Barley seed|Potato seed
 
 If an equipment requirement needs correction, update [requirements.tsv](src/main/resources/com/banktagpacks/requirements.tsv). Each row pairs an item name with a tab and a comma-separated list such as `Ranged=80,Agility=70`. Use the skill names shown in RuneLite and cite a source for the levels in your pull request.
 
+For every new item in a combat pack’s Gear, Switches or Special section, check [combat-styles.tsv](src/main/resources/com/banktagpacks/combat-styles.tsv). Each row has a style, a role (`Weapon` or `Item`) and an exact item name, separated by tabs. Use `Shared` for a piece that follows the starting weapon or the most recent switch weapon in its section. Put a switch weapon before the shared items that go with it. Keep dedicated gear in its own color even if another style starts the fight.
+
 ## Test a change
 
 Use a JDK supported by the included Gradle wrapper, such as JDK 17. Java source targets release 11. The first build needs access to the Gradle distribution and dependencies.

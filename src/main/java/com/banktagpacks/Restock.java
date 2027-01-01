@@ -156,7 +156,7 @@ final class Restock {
             captions.add(
                     new JLabel(
                             "Targets count items, including optional supplies. Carried includes"
-                                + " equipped ammo."));
+                                    + " equipped ammo."));
             if (!stock.known)
                 captions.add(
                         new JLabel("Open your bank to calculate what to take and what is short."));
@@ -175,7 +175,7 @@ final class Restock {
             captions.add(
                     new JLabel(
                             "Check remaining charges in game. The bank only reports item"
-                                + " quantities."));
+                                    + " quantities."));
         }
         body.add(captions, BorderLayout.NORTH);
         // Use the same viewport height as the seven inventory rows. Tables scroll independently.

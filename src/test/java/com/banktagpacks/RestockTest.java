@@ -112,7 +112,7 @@ public class RestockTest {
         Restock r =
                 restock(
                         "Gear=Twisted bow;100*Dragon arrow;Holy blessing/Kit=75*Soul rune;Rune"
-                            + " pouch;Spade");
+                                + " pouch;Spade");
         assertEquals(Set.of(arrow, rune), r.supplies.keySet());
         assertEquals(40L, r.supplies.get(arrow).take().longValue());
         assertEquals(25L, r.supplies.get(arrow).missing().longValue());
@@ -131,7 +131,7 @@ public class RestockTest {
         Restock r =
                 restock(
                         "Kit=8*Shark|Manta ray;?2*Manta ray;4*Prayer potion(4)/Store=Fire"
-                            + " rune/Loot=Dragon arrow");
+                                + " rune/Loot=Dragon arrow");
         assertEquals(Set.of(food, id("Prayer potion(4)")), r.supplies.keySet());
         Restock.Supply row = r.supplies.get(food);
         assertEquals(10L, row.target);
@@ -145,8 +145,8 @@ public class RestockTest {
     public void checksAreForOwnedGearAndNeverReportedAsQuantities() {
         String definition =
                 "Gear=Toxic blowpipe;Trident of the Swamp;Tumeken's shadow;Crystal body;Bow of"
-                    + " Faerdhinen (c);Amulet of fury;Serpentine helm/Kit=200*Zulrah's"
-                    + " scales;20*Rune dart";
+                        + " Faerdhinen (c);Amulet of fury;Serpentine helm/Kit=200*Zulrah's"
+                        + " scales;20*Rune dart";
         stock.worn.put(id("Toxic blowpipe"), 1);
         stock.bank.put(id("Trident of the Swamp"), 3);
         stock.bag.put(id("Tumeken's shadow"), 1);
@@ -168,7 +168,7 @@ public class RestockTest {
         Restock r =
                 restock(
                         "Travel=Teleport to house;Royal seed pod/Materials=Oak"
-                            + " plank;Hammer;Saw;Ranarr seed");
+                                + " plank;Hammer;Saw;Ranarr seed");
         assertEquals(
                 Set.of(id("Teleport to house"), id("Oak plank"), id("Ranarr seed")),
                 r.supplies.keySet());

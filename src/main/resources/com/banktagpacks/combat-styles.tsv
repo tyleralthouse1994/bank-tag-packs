@@ -1,0 +1,470 @@
+# Style, role and exact catalog name. Shared pieces follow the selected combat weapon.
+# Gear roles are preset conventions, not restrictions on what a player can equip.
+Melee	Weapon	Abyssal bludgeon
+Melee	Weapon	Abyssal tentacle
+Melee	Weapon	Abyssal whip
+Magic	Weapon	Accursed sceptre
+Ranged	Item	Adamant arrow
+Ranged	Weapon	Adamant dart
+Melee	Item	Adamant full helm
+Ranged	Weapon	Adamant knife
+Supplies	Item	Adamant pickaxe
+Melee	Item	Adamant platebody
+Melee	Item	Adamant platelegs
+Melee	Weapon	Adamant scimitar
+Magic	Item	Ahrim's hood
+Magic	Item	Ahrim's robeskirt
+Magic	Item	Ahrim's robetop
+Magic	Weapon	Air battlestaff
+Ranged	Item	Amethyst arrow
+Ranged	Item	Amethyst broad bolts
+Ranged	Weapon	Amethyst dart
+Melee	Item	Amulet of blood fury
+Shared	Item	Amulet of fury
+Shared	Item	Amulet of glory
+Magic	Item	Amulet of magic
+Shared	Item	Amulet of power
+Melee	Item	Amulet of rancour
+Melee	Item	Amulet of strength
+Melee	Item	Amulet of torture
+Magic	Item	Ancestral hat
+Magic	Item	Ancestral robe bottom
+Magic	Item	Ancestral robe top
+Shared	Item	Ancient ceremonial boots
+Shared	Item	Ancient ceremonial gloves
+Shared	Item	Ancient ceremonial legs
+Shared	Item	Ancient ceremonial mask
+Shared	Item	Ancient ceremonial top
+Ranged	Item	Ancient chaps
+Ranged	Item	Ancient coif
+Ranged	Item	Ancient d'hide body
+Magic	Weapon	Ancient sceptre
+Magic	Weapon	Ancient staff
+Magic	Item	Ancient wyvern shield
+Supplies	Item	Angler boots
+Supplies	Item	Angler hat
+Supplies	Item	Angler top
+Supplies	Item	Angler waders
+Shared	Item	Anti-dragon shield
+Melee	Item	Aranea boots
+Ranged	Item	Archer helm
+Ranged	Item	Archers ring (i)
+Melee	Weapon	Arclight
+Melee	Item	Ardougne cloak 1
+Ranged	Item	Armadyl bracers
+Ranged	Item	Armadyl chainskirt
+Ranged	Item	Armadyl chestplate
+Ranged	Weapon	Armadyl crossbow
+Melee	Weapon	Armadyl godsword
+Ranged	Item	Armadyl helmet
+Ranged	Item	Atlatl dart
+Ranged	Item	Ava's accumulator
+Ranged	Item	Ava's assembler
+Melee	Item	Avernic defender
+Shared	Item	Avernic treads (max)
+Melee	Item	Bandos boots
+Melee	Item	Bandos chestplate
+Ranged	Item	Bandos coif
+Melee	Weapon	Bandos godsword
+Melee	Item	Bandos tassets
+Shared	Item	Barrows gloves
+Melee	Item	Berserker helm
+Melee	Item	Berserker necklace
+Melee	Item	Berserker ring
+Melee	Item	Berserker ring (i)
+Ranged	Weapon	Black chinchompa
+Ranged	Item	Black d'hide body
+Ranged	Item	Black d'hide chaps
+Ranged	Item	Black d'hide shield
+Ranged	Item	Black d'hide vambraces
+Melee	Item	Black mask
+Shared	Item	Black mask (i)
+Magic	Item	Black robe
+Ranged	Weapon	Blazing blowpipe
+Melee	Weapon	Blisterwood flail
+Melee	Item	Blood Moon tassets
+Magic	Weapon	Blood ancient sceptre
+Magic	Item	Blue Moon chestplate
+Magic	Item	Blue Moon tassets
+Magic	Item	Blue wizard hat
+Magic	Item	Blue wizard robe
+Melee	Weapon	Bone dagger
+Melee	Weapon	Bone mace
+Ranged	Weapon	Bone shortbow
+Magic	Weapon	Bone staff
+Melee	Item	Bonecrusher necklace
+Magic	Item	Book of Darkness
+Ranged	Item	Book of Law
+Melee	Item	Book of War
+Magic	Item	Book of the Dead
+Shared	Item	Boots of Brimstone
+Supplies	Item	Boots of lightness
+Shared	Item	Boots of stone
+Ranged	Weapon	Bow of Faerdhinen
+Ranged	Weapon	Bow of Faerdhinen (c)
+Shared	Item	Bracelet of ethereum
+Shared	Item	Bracelet of slaughter
+Shared	Item	Brimstone ring
+Ranged	Item	Broad bolts
+Ranged	Item	Bronze arrow
+Ranged	Weapon	Bronze dart
+Ranged	Weapon	Bronze knife
+Supplies	Item	Bronze pickaxe
+Supplies	Item	Bruma torch
+Melee	Weapon	Burning claws
+Supplies	Item	Celestial ring
+Supplies	Item	Celestial signet
+Ranged	Weapon	Chinchompa
+Melee	Item	Climbing boots
+Supplies	Item	Clue hunter boots
+Supplies	Item	Clue hunter garb
+Supplies	Item	Clue hunter gloves
+Supplies	Item	Clue hunter trousers
+Ranged	Item	Coif
+Melee	Weapon	Colossal blade
+Shared	Item	Combat bracelet(4)
+Magic	Item	Confliction gauntlets
+Ranged	Weapon	Craw's bow
+Melee	Weapon	Crimson kisten
+Ranged	Item	Crystal body
+Ranged	Weapon	Crystal bow
+Melee	Weapon	Crystal halberd
+Ranged	Item	Crystal helm
+Ranged	Item	Crystal legs
+Supplies	Item	Crystal pickaxe
+Shared	Item	Crystal shield
+Ranged	Weapon	Dark bow
+Melee	Weapon	Darklight
+Supplies	Item	Desert amulet 4
+Magic	Item	Desert robe
+Shared	Item	Desert shirt
+Melee	Weapon	Dharok's greataxe
+Melee	Item	Dharok's helm
+Melee	Item	Dharok's platebody
+Melee	Item	Dharok's platelegs
+Ranged	Item	Diamond bolts (e)
+Ranged	Item	Diamond dragon bolts (e)
+Melee	Weapon	Dinh's bulwark
+Ranged	Item	Dizana's quiver
+Ranged	Item	Dragon arrow
+Supplies	Item	Dragon axe
+Melee	Weapon	Dragon battleaxe
+Melee	Item	Dragon boots
+Melee	Weapon	Dragon claws
+Ranged	Weapon	Dragon crossbow
+Melee	Weapon	Dragon dagger
+Melee	Weapon	Dragon dagger(p+)
+Melee	Weapon	Dragon dagger(p++)
+Ranged	Weapon	Dragon dart
+Melee	Item	Dragon defender
+Ranged	Weapon	Dragon hunter crossbow
+Melee	Weapon	Dragon hunter lance
+Ranged	Item	Dragon javelin
+Melee	Weapon	Dragon mace
+Supplies	Item	Dragon pickaxe
+Melee	Weapon	Dragon scimitar
+Melee	Weapon	Dragon shortsword
+Melee	Weapon	Dragon warhammer
+Melee	Item	Dragonfire shield
+Ranged	Item	Dragonfire ward
+Melee	Weapon	Dual macuahuitl
+Shared	Item	Earmuffs
+Ranged	Item	Eclipse Moon chestplate
+Ranged	Item	Eclipse Moon helm
+Ranged	Item	Eclipse Moon tassets
+Ranged	Weapon	Eclipse atlatl
+Melee	Weapon	Elder maul
+Magic	Weapon	Eldritch Nightmare staff
+Magic	Item	Elemental shield
+Magic	Item	Elidinis' ward
+Magic	Item	Elidinis' ward (f)
+Shared	Item	Elite void robe
+Shared	Item	Elite void top
+Shared	Item	Elysian spirit shield
+Melee	Weapon	Emberlight
+Ranged	Item	Emerald bolts (e)
+Magic	Item	Eternal boots
+Supplies	Item	Explorer's ring 4
+Magic	Weapon	Eye of Ayak
+Shared	Item	Facemask
+Shared	Item	Falador shield 3
+Shared	Item	Falador shield 4
+Melee	Item	Ferocious gloves
+Melee	Item	Fighter torso
+Magic	Weapon	Fire battlestaff
+Melee	Item	Fire cape
+Supplies	Item	Flamtaer bracelet
+Magic	Item	Ghommal's hilt 2
+Magic	Item	Ghommal's hilt 3
+Magic	Item	Ghommal's hilt 4
+Magic	Item	Ghommal's hilt 5
+Magic	Item	Ghommal's hilt 6
+Melee	Weapon	Ghrazi rapier
+Melee	Weapon	Glacial temotli
+Supplies	Item	Gold coffin
+Supplies	Item	Golden prospector boots
+Supplies	Item	Golden prospector helmet
+Supplies	Item	Golden prospector jacket
+Supplies	Item	Golden prospector legs
+Supplies	Item	Graceful boots
+Supplies	Item	Graceful cape
+Supplies	Item	Graceful gloves
+Supplies	Item	Graceful legs
+Supplies	Item	Graceful top
+Melee	Item	Granite boots
+Melee	Weapon	Granite hammer
+Melee	Weapon	Granite maul
+Shared	Item	Granite shield
+Ranged	Item	Green d'hide body
+Ranged	Item	Green d'hide chaps
+Ranged	Item	Green d'hide vambraces
+Melee	Item	Guardian boots
+Melee	Item	Guthan's chainskirt
+Melee	Item	Guthan's helm
+Melee	Item	Guthan's platebody
+Melee	Weapon	Guthan's warspear
+Magic	Item	Guthix cape
+Melee	Weapon	Ham joint
+Magic	Weapon	Harmonised Nightmare staff
+Ranged	Weapon	Heavy ballista
+Melee	Item	Helm of Neitiznot
+Melee	Weapon	Holy Scythe of Vitur
+Shared	Item	Holy blessing
+Shared	Item	Honourable blessing
+Magic	Weapon	Iban's staff (u)
+Magic	Weapon	Ice ancient sceptre
+Magic	Item	Imbued Guthix cape
+Magic	Item	Imbued Saradomin cape
+Magic	Item	Imbued Zamorak cape
+Supplies	Item	Imcando hammer
+Supplies	Item	Imcando hammer (off-hand)
+Melee	Item	Infernal cape
+Magic	Item	Infinity boots
+Shared	Item	Inoculation bracelet
+Melee	Item	Inquisitor's great helm
+Melee	Item	Inquisitor's hauberk
+Melee	Weapon	Inquisitor's mace
+Melee	Item	Inquisitor's plateskirt
+Supplies	Item	Insect net
+Shared	Item	Insulated boots
+Ranged	Weapon	Iron knife
+Supplies	Item	Iron pickaxe
+Melee	Weapon	Ivandis flail
+Melee	Item	Justiciar chestguard
+Melee	Item	Justiciar legguards
+Ranged	Item	Karil's leatherskirt
+Ranged	Item	Karil's leathertop
+Melee	Weapon	Keris
+Melee	Weapon	Keris partisan
+Melee	Weapon	Keris partisan of breaching
+Melee	Weapon	Keris partisan of corruption
+Melee	Weapon	Keris partisan of the sun
+Magic	Weapon	Kodai wand
+Melee	Weapon	Leaf-bladed battleaxe
+Melee	Weapon	Leaf-bladed spear
+Melee	Weapon	Leaf-bladed sword
+Ranged	Item	Leather body
+Shared	Item	Leather boots
+Shared	Item	Leather gloves
+Shared	Item	Lightbearer
+Magic	Item	Lit bug lantern
+Magic	Item	Mage's book
+Ranged	Weapon	Magic shortbow
+Ranged	Weapon	Magic shortbow (i)
+Magic	Item	Magus ring
+Magic	Item	Malediction ward
+Ranged	Weapon	Maple shortbow
+Ranged	Item	Masori body
+Ranged	Item	Masori body (f)
+Ranged	Item	Masori chaps
+Ranged	Item	Masori chaps (f)
+Ranged	Item	Masori mask
+Ranged	Item	Masori mask (f)
+Magic	Item	Mind shield
+Shared	Item	Mirror shield
+Ranged	Item	Mith grapple
+Ranged	Item	Mithril arrow
+Ranged	Item	Mithril bolts
+Ranged	Weapon	Mithril dart
+Ranged	Weapon	Mithril knife
+Supplies	Item	Mithril pickaxe
+Melee	Weapon	Mithril scimitar
+Shared	Item	Mixed hide cape
+Shared	Item	Mixed hide legs
+Shared	Item	Mixed hide top
+Shared	Item	Monk's robe
+Shared	Item	Monk's robe top
+Magic	Weapon	Mystic air staff
+Magic	Item	Mystic boots
+Magic	Weapon	Mystic fire staff
+Magic	Item	Mystic gloves
+Magic	Item	Mystic hat
+Magic	Item	Mystic robe bottom
+Magic	Item	Mystic robe top
+Magic	Weapon	Mystic water staff
+Melee	Item	Mythical cape
+Ranged	Item	Necklace of anguish
+Melee	Item	Neitiznot faceguard
+Shared	Item	Nose peg
+Melee	Weapon	Noxious halberd
+Melee	Item	Oathplate chest
+Melee	Item	Oathplate helm
+Melee	Item	Oathplate legs
+Melee	Weapon	Obligator
+Melee	Item	Obsidian helmet
+Melee	Item	Obsidian platebody
+Melee	Item	Obsidian platelegs
+Magic	Item	Occult necklace
+Ranged	Item	Odium ward
+Melee	Weapon	Osmumten's fang
+Ranged	Item	Pegasian boots
+Melee	Item	Primordial boots
+Melee	Item	Proselyte cuisse
+Melee	Item	Proselyte hauberk
+Melee	Item	Proselyte tasset
+Supplies	Item	Prospector boots
+Supplies	Item	Prospector helmet
+Supplies	Item	Prospector jacket
+Supplies	Item	Prospector legs
+Magic	Weapon	Purging staff
+Supplies	Item	Pyromancer boots
+Supplies	Item	Pyromancer garb
+Supplies	Item	Pyromancer hood
+Supplies	Item	Pyromancer robe
+Shared	Item	Rada's blessing 4
+Ranged	Item	Ranger boots
+Melee	Item	Red cape
+Ranged	Weapon	Red chinchompa
+Supplies	Item	Regen bracelet
+Shared	Item	Reinforced goggles
+Shared	Item	Ring of recoil
+Shared	Item	Ring of suffering (i)
+Shared	Item	Ring of suffering (ri)
+Shared	Item	Ring of the gods (i)
+Shared	Item	Ring of wealth (5)
+Ranged	Item	Ruby bolts (e)
+Ranged	Item	Ruby dragon bolts (e)
+Ranged	Item	Rune arrow
+Supplies	Item	Rune axe
+Melee	Item	Rune boots
+Melee	Item	Rune chainbody
+Ranged	Weapon	Rune crossbow
+Ranged	Weapon	Rune dart
+Melee	Item	Rune defender
+Melee	Item	Rune full helm
+Shared	Item	Rune gloves
+Melee	Item	Rune kiteshield
+Ranged	Weapon	Rune knife
+Supplies	Item	Rune pickaxe
+Melee	Item	Rune platebody
+Melee	Item	Rune platelegs
+Melee	Item	Rune plateskirt
+Melee	Weapon	Rune scimitar
+Ranged	Weapon	Rune thrownaxe
+Ranged	Item	Runite bolts
+Melee	Item	Salve amulet
+Melee	Item	Salve amulet (e)
+Shared	Item	Salve amulet(ei)
+Melee	Weapon	Sanguine Scythe of Vitur
+Magic	Weapon	Sanguinesti staff
+Ranged	Item	Sapphire bolts (e)
+Ranged	Item	Saradomin bracers
+Magic	Item	Saradomin cape
+Ranged	Item	Saradomin chaps
+Ranged	Item	Saradomin coif
+Melee	Weapon	Saradomin godsword
+Ranged	Weapon	Scorching bow
+Melee	Weapon	Scythe of Vitur
+Magic	Item	Seers ring (i)
+Melee	Item	Serpentine helm
+Shared	Item	Shayzien body (5)
+Shared	Item	Shayzien boots (5)
+Shared	Item	Shayzien gloves (5)
+Shared	Item	Shayzien greaves (5)
+Shared	Item	Shayzien helm (5)
+Supplies	Item	Silver coffin
+Shared	Item	Slayer gloves
+Melee	Item	Slayer helmet
+Shared	Item	Slayer helmet (i)
+Magic	Weapon	Slayer's staff
+Magic	Weapon	Slayer's staff (e)
+Ranged	Item	Snakeskin boots
+Magic	Weapon	Soulflame horn
+Melee	Weapon	Soulreaper axe
+Shared	Item	Spectral spirit shield
+Shared	Item	Spiny helmet
+Supplies	Item	Spirit angler boots
+Supplies	Item	Spirit angler headband
+Supplies	Item	Spirit angler top
+Supplies	Item	Spirit angler waders
+Supplies	Item	Spotted cape
+Magic	Weapon	Staff of air
+Magic	Weapon	Staff of earth
+Magic	Weapon	Staff of fire
+Magic	Weapon	Staff of water
+Ranged	Weapon	Steel knife
+Supplies	Item	Steel pickaxe
+Ranged	Item	Studded body
+Melee	Weapon	Swift blade
+Magic	Weapon	Thammaron's sceptre
+Melee	Weapon	Toktz-xil-ak
+Ranged	Weapon	Tonalztics of Ralos
+Melee	Item	Torag's helm
+Melee	Item	Torag's platebody
+Melee	Item	Torag's platelegs
+Magic	Item	Tormented bracelet
+Melee	Item	Tortugan shield
+Melee	Item	Torva full helm
+Melee	Item	Torva platebody
+Melee	Item	Torva platelegs
+Ranged	Weapon	Toxic blowpipe
+Magic	Weapon	Trident of the Seas
+Magic	Weapon	Trident of the Swamp
+Magic	Weapon	Tumeken's shadow
+Magic	Weapon	Twinflame staff
+Ranged	Weapon	Twisted bow
+Ranged	Item	Twisted buckler
+Melee	Item	Ultor ring
+Shared	Item	Unholy blessing
+Shared	Item	Unholy book
+Melee	Weapon	Ursine chainmace
+Shared	Item	V's shield
+Supplies	Item	Varrock armour 1
+Supplies	Item	Varrock armour 2
+Supplies	Item	Varrock armour 3
+Supplies	Item	Varrock armour 4
+Ranged	Weapon	Venator bow
+Ranged	Item	Venator ring
+Melee	Item	Verac's brassard
+Melee	Weapon	Verac's flail
+Melee	Item	Verac's helm
+Melee	Item	Verac's plateskirt
+Melee	Weapon	Viggora's chainmace
+Magic	Item	Virtus mask
+Magic	Item	Virtus robe bottom
+Magic	Item	Virtus robe top
+Shared	Item	Void knight gloves
+Shared	Item	Void knight robe
+Shared	Item	Void knight top
+Magic	Item	Void mage helm
+Melee	Item	Void melee helm
+Ranged	Item	Void ranger helm
+Melee	Weapon	Voidwaker
+Shared	Item	War blessing
+Magic	Weapon	Water battlestaff
+Ranged	Weapon	Webweaver bow
+Shared	Item	Witchwood icon
+Magic	Item	Wizard hat
+Magic	Item	Xerician robe
+Magic	Item	Xerician top
+Magic	Item	Zamorak cape
+Ranged	Item	Zamorak coif
+Ranged	Item	Zamorak d'hide body
+Ranged	Item	Zamorak d'hide boots
+Melee	Weapon	Zamorak godsword
+Magic	Item	Zamorak monk bottom
+Melee	Weapon	Zamorakian hasta
+Melee	Weapon	Zamorakian spear
+Ranged	Weapon	Zaryte crossbow
+Ranged	Item	Zaryte vambraces
+Melee	Weapon	Zombie axe

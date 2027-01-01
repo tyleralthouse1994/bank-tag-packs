@@ -59,7 +59,7 @@ public class InventoryTest {
                 Plan x = stockPack(p, fallback);
                 assertTrue(p.key, x.inventory <= 28);
                 if (x.inventory == 28) full++;
-                if (!p.key.startsWith("b-toa") && !p.key.startsWith("b-vorkath")) continue;
+                if (!(p.category.equals("Raids") || p.key.startsWith("b-vorkath"))) continue;
                 assertEquals(p.key, 28, x.inventory);
                 for (int i = 0; i < 28; i++)
                     assertTrue(p.key, x.grid.containsKey(4 + 8 * (i / 4) + i % 4));
@@ -75,7 +75,7 @@ public class InventoryTest {
                         assertTrue(p.key, e.pos >= 40 && e.pos < 44);
                     }
             }
-            assertTrue(full + " complete inventories", full >= 241);
+            assertTrue(full + " complete inventories", full >= 282);
         }
     }
 
@@ -113,13 +113,13 @@ public class InventoryTest {
         int diamond = c.id("Diamond dragon bolts (e)"), food = c.id("Manta ray");
         Plan first = stockPack(p, false);
         assertEquals(Integer.valueOf(diamond), first.grid.get(2));
-        assertEquals(20, Collections.frequency(first.grid.values(), food));
+        assertEquals(19, Collections.frequency(first.grid.values(), food));
         stock.bank.remove(c.id("Dizana's quiver"));
         stock.bank.put(c.id("Ava's assembler"), 1);
         Plan second = planner.plan(p, book, stock);
         assertEquals(Integer.valueOf(diamond), second.grid.get(4));
-        assertEquals(19, Collections.frequency(second.grid.values(), food));
-        assertEquals(19, new Restock(c, second, stock).supplies.get(food).target);
+        assertEquals(18, Collections.frequency(second.grid.values(), food));
+        assertEquals(18, new Restock(c, second, stock).supplies.get(food).target);
         assertEquals(28, second.inventory);
     }
 
@@ -130,7 +130,7 @@ public class InventoryTest {
                         "example",
                         "Example",
                         "Gear=Abyssal whip/Kit=Divine rune pouch|Rune pouch/Pouch=300*Water"
-                            + " rune;400*Death rune;300*Blood rune;50*Soul rune");
+                                + " rune;400*Death rune;300*Blood rune;50*Soul rune");
         Plan full = stockPack(p, false);
         assertEquals(1, full.inventory);
         assertEquals(Integer.valueOf(c.id("Soul rune")), full.grid.get(43));

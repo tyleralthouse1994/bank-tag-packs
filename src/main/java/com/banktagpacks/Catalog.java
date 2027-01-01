@@ -70,6 +70,7 @@ final class Catalog {
         }
     }
 
+    final Map<Integer, GridStyle.Rule> combatStyles = new HashMap<>();
     final Map<String, Pack> all = new LinkedHashMap<>();
     final Map<Integer, String> names = new HashMap<>();
     final Map<String, Integer> primary = new HashMap<>();
@@ -155,6 +156,22 @@ final class Catalog {
             Map<String, Integer> req = requirements.get(id);
             if (req != null)
                 for (int variant : variants.get(id)) requirements.putIfAbsent(variant, req);
+        }
+        lines(
+                "combat-styles.tsv",
+                line -> {
+                    String[] f = line.split("\t", -1);
+                    require(
+                            f.length == 3 && (f[1].equals("Weapon") || f[1].equals("Item")),
+                            "Invalid gear style");
+                    GridStyle.Rule role = new GridStyle.Rule(f[0], f[1].equals("Weapon"));
+                    require(combatStyles.put(id(f[2]), role) == null, "Duplicate gear style");
+                });
+        // Preserve these roles for charged, locked and ornamental variants too.
+        for (int id : primary.values()) {
+            GridStyle.Rule role = combatStyles.get(id);
+            if (role != null)
+                for (int variant : variants.get(id)) combatStyles.putIfAbsent(variant, role);
         }
         for (String file : List.of("routines.tsv", "combat.tsv", "utility.tsv", "community.tsv")) {
             lines(

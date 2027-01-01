@@ -1271,6 +1271,7 @@ final class Tools {
         if (b.shape(p) == Shape.Combined) lines = Math.max(7, lines);
         List<Cell> grid = new ArrayList<>(Collections.nCopies(lines * 8, null));
         plan.cells.forEach(grid::set);
+        Map<Entry, GridStyle> colors = GridStyle.classify(v.c, plan);
         boolean single = plan.rows.stream().allMatch(e -> e.primary);
         JTabbedPane tabs = new JTabbedPane();
         JPanel cells = new JPanel(new GridLayout(0, 8, 3, 3));
@@ -1292,7 +1293,7 @@ final class Tools {
                             button.setBorder(BorderFactory.createEmptyBorder());
                             continue;
                         }
-                        GridStyle style = GridStyle.of(v.c, e);
+                        GridStyle style = colors.get(e);
                         button.setBackground(style == null ? v.tile : style.tile);
                         button.setBorder(
                                 style == null
@@ -1367,12 +1368,12 @@ final class Tools {
                                 ? "More than 28 items. Review extra items below the inventory."
                                 : plan.grid.isEmpty()
                                         ? "No matches. Open a bank or use Complete to preview every"
-                                              + " item."
+                                                + " item."
                                         : !single
                                                 ? "Choose Best or lock one choice per slot to"
-                                                      + " rearrange this layout."
+                                                        + " rearrange this layout."
                                                 : "Drag cells to swap positions. Use Save order to"
-                                                      + " keep your changes.";
+                                                        + " keep your changes.";
         int answer =
                 choice(
                         v,
