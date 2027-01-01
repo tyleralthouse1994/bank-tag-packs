@@ -149,6 +149,8 @@ final class Catalog {
             if (name.startsWith("Trident of the Seas (")) variant("Trident of the Seas", id);
             if (name.startsWith("Trident of the Swamp (")) variant("Trident of the Swamp", id);
         }
+        variant("Divine rune pouch", id("Divine rune pouch (l)"));
+        variant("Rune pouch", id("Rune pouch (l)"));
         for (int id : primary.values()) {
             Map<String, Integer> req = requirements.get(id);
             if (req != null)

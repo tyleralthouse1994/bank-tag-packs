@@ -32,6 +32,8 @@ Tools=Hammer;Chisel;?Clockwork/Materials=4*Maple logs;40*Barley seed|Potato seed
 - Write `Section=item;item` and list alternatives in priority order with `|`. The first item in the first slot supplies the default icon.
 - Prefix a slot with a positive quantity such as `4*`. Put `?` first for an optional slot, as in `?2*Shark`. A quantity applies to whichever alternative is chosen.
 - Use `Gear` for equipment. Use `Store` or `Loot` for organizer lists whose items should never count as required. Give each item a separate slot when players should see all of them together.
+- Put the pouch in the kit and its contents in a separate section, for example `Kit=Divine rune pouch|Rune pouch/Pouch=100*Cosmic rune;100*Blood rune;500*Fire rune`. Omit the regular pouch alternative for four rune types. A loose stack outside an explicit Pouch section takes a bag cell.
+- Model repeated food and potions with one quantity. Test the combined grid with the first and last alternatives and check for overflow. In [restock.tsv](src/main/resources/com/banktagpacks/restock.tsv), classify unstackable food and potions as `Ration`, other expendables as `Supply` and owned chargeable items as `Check` with a refill hint. Keep reusable gear out of the consumables table.
 - Look up names in [items.tsv](src/main/resources/com/banktagpacks/items.tsv). Keep dose and charge suffixes. Avoid markup and control characters.
 - Limits are 48 characters per section name, 24,000 characters per definition, 700 slots, 160 choices per slot and 800 grid cells. Check that the full layout fits with all alternatives visible.
 

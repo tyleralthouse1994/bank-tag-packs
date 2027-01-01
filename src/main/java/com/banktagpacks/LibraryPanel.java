@@ -19,9 +19,12 @@ import java.util.stream.Collectors;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.View;
 
 final class LibraryPanel extends PluginPanel {
     private static final String[] TABS = {"Browse", "My packs", "Favorites", "Custom"};
+    private static final int GALLERY_WIDTH = 624;
     final BankTagPacksPlugin host;
     final Catalog c;
     final Planner planner;
@@ -288,6 +291,58 @@ final class LibraryPanel extends PluginPanel {
         el.setMaximumSize(new Dimension(Integer.MAX_VALUE, h));
     }
 
+    private int listWidth() {
+        // Include the scrollbar even when the list is short, so filtering cannot clip a row.
+        return PANEL_WIDTH - 16 - scroll.getVerticalScrollBar().getPreferredSize().width;
+    }
+
+    /** Wrap by measured width and use Swing's actual HTML height, including LAF line spacing. */
+    private static void fit(JComponent target, String text, int width, int minHeight) {
+        Insets padding = target.getInsets();
+        int room = width - padding.left - padding.right - 3;
+        FontMetrics metrics = target.getFontMetrics(target.getFont());
+        String caption = text;
+        if (text.contains("\n") || metrics.stringWidth(text) > room) {
+            StringJoiner lines = new StringJoiner("<br>", "<html>", "</html>");
+            for (String paragraph : text.split("\n")) {
+                if (metrics.stringWidth(paragraph) <= room) lines.add(Tools.escape(paragraph));
+                else for (String part : paragraph.split(" · ")) wrap(lines, part, metrics, room);
+            }
+            caption = lines.toString();
+        }
+        if (target instanceof JButton) {
+            JButton button = (JButton) target;
+            button.setActionCommand(text);
+            button.setText(caption);
+        } else ((JLabel) target).setText(caption);
+        View html = (View) target.getClientProperty(BasicHTML.propertyKey);
+        int height =
+                html == null
+                        ? metrics.getHeight()
+                        : (int) Math.ceil(html.getPreferredSpan(View.Y_AXIS));
+        bound(target, Math.max(minHeight, height + padding.top + padding.bottom));
+    }
+
+    private static void wrap(StringJoiner lines, String text, FontMetrics metrics, int room) {
+        while (metrics.stringWidth(text) > room) {
+            int end = text.length();
+            while (end > 0 && metrics.stringWidth(text.substring(0, end)) > room)
+                end = text.offsetByCodePoints(end, -1);
+            if (end == 0) break;
+            int space = text.lastIndexOf(' ', end);
+            if (space > 0) end = space;
+            lines.add(Tools.escape(text.substring(0, end)));
+            text = text.substring(end).stripLeading();
+        }
+        lines.add(Tools.escape(text));
+    }
+
+    private JLabel heading(String text, Color color, int size) {
+        JLabel l = label(text, color, size);
+        fit(l, text, listWidth(), size + 7);
+        return l;
+    }
+
     void addRow(JPanel p, JComponent child) {
         child.setAlignmentX(LEFT_ALIGNMENT);
         p.add(child);
@@ -349,14 +404,24 @@ final class LibraryPanel extends PluginPanel {
         title.add(settings, BorderLayout.EAST);
         bound(title, 28);
         addRow(top, title);
-        JButton[] tabs = new JButton[4];
-        for (int i = 0; i < 4; i++) {
+        JPanel tabs = new JPanel(new GridBagLayout());
+        tabs.setOpaque(false);
+        GridBagConstraints cell = new GridBagConstraints();
+        cell.fill = GridBagConstraints.BOTH;
+        cell.weightx = cell.weighty = 1;
+        for (int i = 0; i < TABS.length; i++) {
             int n = i;
-            tabs[i] = tab == i ? primary(TABS[i], () -> go(n)) : button(TABS[i], () -> go(n));
-            tabs[i].setFont(font(10, tab == i));
-            tabs[i].setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
+            JButton btn = tab == i ? primary(TABS[i], () -> go(n)) : button(TABS[i], () -> go(n));
+            btn.setFont(font(10, tab == i));
+            btn.setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
+            // Reserve the bold width on every tab to keep the buttons still when switching.
+            int width = btn.getFontMetrics(font(10, true)).stringWidth(TABS[i]);
+            btn.setPreferredSize(new Dimension(width + 2, 27));
+            cell.insets = new Insets(0, i == 0 ? 0 : 3, 0, 0);
+            tabs.add(btn, cell);
         }
-        addRow(top, line(27, tabs));
+        bound(tabs, 27);
+        addRow(top, tabs);
         if (detail == null) {
             JPanel find = new JPanel(new BorderLayout(3, 0));
             find.setOpaque(false);
@@ -451,7 +516,7 @@ final class LibraryPanel extends PluginPanel {
 
     void message(String text) {
         notice = text;
-        status.setText(text);
+        fit(status, text, PANEL_WIDTH, 30);
         status.setToolTipText(text);
     }
 
@@ -561,23 +626,28 @@ final class LibraryPanel extends PluginPanel {
                                     })));
             addRow(list, primary("Actions (" + selected.size() + ")", () -> Tools.bulk(this)));
         } else {
-            addRow(
-                    list,
+            JPanel toolbar = new JPanel(new BorderLayout(4, 0));
+            toolbar.setOpaque(false);
+            toolbar.add(label(packs.size() == 1 ? "1 layout" : packs.size() + " layouts", dim, 11));
+            JPanel actions =
                     line(
                             23,
-                            label(packs.size() + " layouts", dim, 11),
                             button(
                                     "Select",
                                     () -> {
                                         bulk = true;
                                         refresh();
                                     }),
-                            button("Tools", () -> Tools.menu(this))));
+                            button("Tools", () -> Tools.menu(this)));
+            actions.setPreferredSize(new Dimension(104, 23));
+            toolbar.add(actions, BorderLayout.EAST);
+            bound(toolbar, 23);
+            addRow(list, toolbar);
         }
         if (packs.isEmpty()) {
             addRow(
                     list,
-                    label(
+                    heading(
                             filter.equals("Ready") && !stock.known
                                     ? "Open a bank to check supplies."
                                     : "No matching layouts",
@@ -601,7 +671,12 @@ final class LibraryPanel extends PluginPanel {
                     .map(book.collection::get)
                     .filter(Objects::nonNull)
                     .filter(p -> !book.hidden.contains(p.key))
-                    .forEach(p -> addRow(list, packButton(p, () -> inspect(p))));
+                    .forEach(
+                            p ->
+                                    addRow(
+                                            list,
+                                            packButton(
+                                                    p, p.label(), listWidth(), () -> inspect(p))));
         }
         if (root) addRow(list, label("CATEGORIES", dim, 10));
         Map<String, List<Pack>> groups = new TreeMap<>();
@@ -626,15 +701,16 @@ final class LibraryPanel extends PluginPanel {
                 folder.setForeground(
                         book.colors.containsKey(name) ? new Color(book.colors.get(name)) : gold);
                 folder.setBackground(tile);
-                bound(folder, compact ? 23 : 29);
-                if (tab == 1 || !closed) {
+                boolean showMore = tab == 1 || !closed;
+                fit(folder, heading, listWidth() - (showMore ? 28 : 0), compact ? 23 : 29);
+                if (showMore) {
                     JPanel bar = new JPanel(new BorderLayout(2, 0));
                     bar.setOpaque(false);
                     bar.add(folder);
                     JButton more = button("···", () -> Tools.folder(this, name, group.getValue()));
                     more.setPreferredSize(new Dimension(26, 24));
                     bar.add(more, BorderLayout.EAST);
-                    bound(bar, 28);
+                    bound(bar, folder.getPreferredSize().height);
                     addRow(list, bar);
                 } else addRow(list, folder);
                 if (closed) continue;
@@ -652,11 +728,16 @@ final class LibraryPanel extends PluginPanel {
                     JButton a =
                             packButton(
                                     p,
+                                    (open ? "− " : "+ ")
+                                            + p.activity
+                                            + " ("
+                                            + variants.size()
+                                            + ")",
+                                    listWidth(),
                                     () -> {
                                         toggle(unfolded, id);
                                         refresh();
                                     });
-                    a.setText((open ? "− " : "+ ") + p.activity + " (" + variants.size() + ")");
                     a.setToolTipText(p.activity + " · " + variants.size() + " layouts");
                     addRow(list, a);
                     if (!open) continue;
@@ -679,29 +760,24 @@ final class LibraryPanel extends PluginPanel {
                         JButton check =
                                 packButton(
                                         p,
+                                        (selected.contains(p.key) ? "☑ " : "☐ ") + p.label(),
+                                        listWidth(),
                                         () -> {
                                             toggle(selected, p.key);
                                             refresh();
                                         });
                         if (selected.contains(p.key)) check.setForeground(accent);
-                        check.setText((selected.contains(p.key) ? "☑ " : "☐ ") + p.label());
                         addRow(list, check);
                         continue;
                     }
                     JPanel card = box();
-                    JButton info = packButton(p, () -> inspect(p));
+                    JButton info =
+                            packButton(
+                                    p,
+                                    variants.size() > 1 ? p.title : p.label(),
+                                    listWidth() - 14,
+                                    () -> inspect(p));
                     info.setBackground(tile);
-                    if (variants.size() > 1) info.setText(p.title);
-                    else if (p.label().length() > 19 && !p.title.equals(p.activity)) {
-                        info.setText(
-                                "<html>"
-                                        + Tools.escape(p.activity)
-                                        + "<br>"
-                                        + Tools.escape(p.title)
-                                        + "</html>");
-                        info.setFont(font(11, true));
-                        bound(info, 46);
-                    }
                     if (book.favorites.contains(p.key)) info.setForeground(gold);
                     addRow(card, info);
                     if (stock.known && book.showReady) {
@@ -731,13 +807,16 @@ final class LibraryPanel extends PluginPanel {
         }
     }
 
-    JButton packButton(Pack p, Runnable action) {
-        JButton btn = button(p.label(), action);
+    private JButton packButton(Pack p, String text, int width, Runnable action) {
+        JButton btn = button(text, action);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setFont(font(12, true));
-        bound(btn, book.palette == Palette.Compact ? 23 : 31);
+        btn.setBorder(BorderFactory.createEmptyBorder(3, 4, 3, 4));
+        boolean compact = book.palette == Palette.Compact;
+        int icon = compact ? 0 : book.iconSize + btn.getIconTextGap();
+        btn.setFont(font(width < 250 ? 11 : 12, true));
+        fit(btn, text, width - icon, compact ? 23 : Math.max(31, book.iconSize * 8 / 9 + 6));
         btn.setToolTipText(p.category + " • " + p.label());
-        if (host != null && book.palette != Palette.Compact) {
+        if (host != null && !compact) {
             JLabel l = new JLabel();
             l.addPropertyChangeListener(
                     "icon",
@@ -815,7 +894,8 @@ final class LibraryPanel extends PluginPanel {
         }
         if (popup != null) popup.dispose();
         // Keep reserved cells available for redeposits while Bank Tags is open.
-        if (host != null) host.open(profile, p.key, result.layout(true, stock), strict);
+        if (host != null)
+            host.open(profile, p.key, result.layout(true, stock), strict, result.bankThresholds());
         if (enabled) {
             remember(book.recent, p.key, book.recentCount);
             save();
@@ -828,8 +908,8 @@ final class LibraryPanel extends PluginPanel {
         boolean enabled = book.enabled.contains(p.key);
         Plan plan = planner.plan(p, book, stock);
         Pref pref = book.pref(p);
-        addRow(list, label(p.activity, gold, 15));
-        addRow(list, label(p.title, ink, 12));
+        addRow(list, heading(p.activity, gold, 15));
+        addRow(list, heading(p.title, ink, 12));
         addRow(
                 list,
                 line(
@@ -853,23 +933,27 @@ final class LibraryPanel extends PluginPanel {
                                                     toggle(book.pinned, p.key);
                                                 })),
                         button("More", () -> Tools.packMenu(this, p))));
-        addRow(
-                list,
-                line(
-                        26,
-                        select(
-                                Mode.values(),
-                                book.mode(p),
-                                mode ->
-                                        apply(
-                                                () -> {
-                                                    book.change(p).mode = mode;
-                                                    planner.baseline(p, book, stock);
-                                                })),
-                        select(
-                                Shape.values(),
-                                pref.shape == null ? book.shape : pref.shape,
-                                sh -> apply(() -> book.change(p).shape = sh))));
+        JPanel selectors = new JPanel(new BorderLayout(4, 0));
+        selectors.setOpaque(false);
+        JComboBox<Mode> modePicker =
+                select(
+                        Mode.values(),
+                        book.mode(p),
+                        mode ->
+                                apply(
+                                        () -> {
+                                            book.change(p).mode = mode;
+                                            planner.baseline(p, book, stock);
+                                        }));
+        modePicker.setPreferredSize(new Dimension(87, 26));
+        selectors.add(modePicker, BorderLayout.WEST);
+        selectors.add(
+                select(
+                        Shape.values(),
+                        pref.shape == null ? book.shape : pref.shape,
+                        sh -> apply(() -> book.change(p).shape = sh)));
+        bound(selectors, 26);
+        addRow(list, selectors);
         if (changed(p))
             addRow(list, primary("Updated pack · review changes", () -> Tools.compare(this, p)));
         if (!pref.note.isEmpty()) {
@@ -886,7 +970,7 @@ final class LibraryPanel extends PluginPanel {
         if (stock.known && book.showReady)
             addRow(
                     list,
-                    label(
+                    heading(
                             plan.summary() + (stock.open ? "" : " · last visit"),
                             plan.ready == plan.required ? accent : gold,
                             12));
@@ -910,19 +994,19 @@ final class LibraryPanel extends PluginPanel {
         for (Entry e : plan.rows) {
             if (!e.section.equals(group)) {
                 group = e.section;
-                addRow(list, label(group, dim, 11));
+                addRow(list, heading(group, dim, 11));
             }
             JPanel row = new JPanel(new BorderLayout(3, 0));
             row.setOpaque(false);
-            if (host != null) {
-                JLabel icon = new JLabel();
-                host.picture(icon, e.item);
-                icon.setPreferredSize(new Dimension(34, 30));
-                row.add(icon, BorderLayout.WEST);
-            }
+            JLabel icon = new JLabel();
+            if (host != null) host.picture(icon, e.item);
+            icon.setPreferredSize(new Dimension(34, 30));
+            row.add(icon, BorderLayout.WEST);
+            int itemWidth = listWidth() - 37;
+            int height = 30;
             String text = c.name(e.item);
             JButton item = button(text, () -> Tools.slot(this, p, e));
-            item.setFont(font(11, false));
+            item.setBorder(BorderFactory.createEmptyBorder(3, 4, 3, 4));
             item.setHorizontalAlignment(SwingConstants.LEFT);
             item.setToolTipText(
                     text
@@ -937,20 +1021,27 @@ final class LibraryPanel extends PluginPanel {
             item.setBackground(tile);
             row.add(item);
             if (book.showTargets) {
-                JLabel amount =
-                        label(
-                                !stock.known
-                                        ? "×" + e.target
-                                        : (e.optional
-                                                ? "" + e.owned
-                                                : Math.min(e.owned, e.target) + "/" + e.target),
-                                dim,
-                                10);
-                amount.setPreferredSize(new Dimension(47, 20));
+                String quantity =
+                        !stock.known
+                                ? "×" + e.target
+                                : (e.optional
+                                        ? "" + e.owned
+                                        : Math.min(e.owned, e.target) + "/" + e.target);
+                JLabel amount = label(quantity, dim, 11);
+                FontMetrics metrics = amount.getFontMetrics(amount.getFont());
+                if (metrics.stringWidth(quantity) > 62) quantity = quantity.replace("/", "/\n");
+                int width = 34;
+                for (String part : quantity.split("\n"))
+                    width = Math.max(width, metrics.stringWidth(part) + 5);
+                fit(amount, quantity, width, height);
+                height = amount.getPreferredSize().height;
+                amount.setPreferredSize(new Dimension(width, height));
                 amount.setHorizontalAlignment(SwingConstants.CENTER);
                 row.add(amount, BorderLayout.EAST);
+                itemWidth -= width + 3;
             }
-            bound(row, 30);
+            fit(item, text, itemWidth, height);
+            bound(row, item.getPreferredSize().height);
             addRow(list, row);
         }
     }
@@ -1038,37 +1129,42 @@ final class LibraryPanel extends PluginPanel {
                                 book.gallery == Gallery.Detailed
                                         ? 2
                                         : book.gallery == Gallery.Classic ? 3 : 4;
+                        int cellWidth = (GALLERY_WIDTH - (width - 1) * 6) / width;
                         JPanel row = null;
                         int at = 0;
+                        int height = 0;
                         for (Pack p : section.getValue()) {
                             if (at++ % width == 0) {
                                 row = new JPanel(new GridLayout(1, width, 6, 0));
                                 row.setOpaque(false);
-                                bound(
-                                        row,
+                                height =
                                         book.gallery == Gallery.Compact
                                                 ? 30
-                                                : book.gallery == Gallery.Classic ? 44 : 62);
+                                                : book.gallery == Gallery.Classic ? 44 : 62;
                                 addRow(results, row);
                             }
+                            String caption = p.label();
+                            if (book.gallery == Gallery.Detailed)
+                                caption +=
+                                        "\n"
+                                                + (stock.known
+                                                        ? planner.plan(p, book, stock).summary()
+                                                        : "Preview");
                             JButton cell =
                                     packButton(
                                             p,
+                                            caption,
+                                            cellWidth,
                                             () -> {
                                                 if (popup != null) popup.dispose();
                                                 if (stock.open) open(p);
                                                 else Tools.preview(this, p);
                                             });
+                            cell.setActionCommand(p.label());
                             if (book.favorites.contains(p.key)) cell.setForeground(gold);
-                            if (book.gallery == Gallery.Detailed)
-                                cell.setText(
-                                        "<html>"
-                                                + Tools.escape(p.label())
-                                                + "<br>"
-                                                + (stock.known
-                                                        ? planner.plan(p, book, stock).summary()
-                                                        : "Preview")
-                                                + "</html>");
+                            height = Math.max(height, cell.getPreferredSize().height);
+                            bound(row, height);
+                            row.setPreferredSize(new Dimension(GALLERY_WIDTH, height));
                             row.add(cell);
                         }
                         if (row != null)

@@ -65,7 +65,11 @@ public class PacksTest {
             Plan full = plan(p);
             assertFalse(p.key, full.grid.isEmpty());
             assertTrue(p.key, full.grid.size() <= 800);
-            assertEquals(p.key, full.rows.size(), full.grid.size());
+            assertEquals(p.key, full.cells.size(), full.grid.size());
+            assertEquals(
+                    p.key,
+                    full.rows.size(),
+                    full.cells.values().stream().map(cell -> cell.entry).distinct().count());
         }
     }
 
@@ -296,7 +300,8 @@ public class PacksTest {
         book.shape = Shape.Combined;
         assertEquals(16, plan(p).rows.get(0).pos);
         assertEquals(4, plan(p).rows.get(1).pos);
-        assertEquals(12, plan(p).rows.get(5).pos);
+        assertEquals(10, plan(p).rows.get(4).pos);
+        assertEquals(7, plan(p).rows.get(5).pos);
         book.shape = Shape.Inventory;
         assertEquals(8, plan(p).rows.get(4).pos);
         book.shape = Shape.Zigzag;

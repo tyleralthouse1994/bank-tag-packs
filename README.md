@@ -1,6 +1,6 @@
 # Bank Tag Packs
 
-Choose a RuneLite bank layout for a trip, check what you have and open it without rearranging your bank. The catalog includes **1,211 layouts** for bosses, raids, Slayer, clues, skilling, daily runs and supplies.
+Choose a RuneLite bank layout for a trip, check what you have and open it without rearranging your bank. The catalog includes **1,217 layouts** for bosses, raids, Slayer, clues, skilling, daily runs and supplies.
 
 Bank Tag Packs opens a temporary view through RuneLite’s built-in **Bank Tags** plugin. Your existing tags and bank order stay intact. You withdraw, equip and deposit items yourself.
 
@@ -16,7 +16,7 @@ Bank Tag Packs opens a temporary view through RuneLite’s built-in **Bank Tags*
 
 ## Choose what appears
 
-The **Browse** dropdown controls how much of the catalog you see. A new profile starts with **Extended** (476 layouts). Choose **Essential** for 130 layouts or **Complete** for all 1,211. Enabled packs and favorites remain available when you narrow the catalog. Search matches activities, methods, aliases and item names.
+The **Browse** dropdown controls how much of the catalog you see. A new profile starts with **Extended** (481 layouts). Choose **Essential** for 133 layouts or **Complete** for all 1,217. Enabled packs and favorites remain available when you narrow the catalog. Search matches activities, methods, aliases and item names.
 
 The selection mode controls the items **inside** a layout. Set a default under **Settings → Layout** or override it on an individual pack.
 
@@ -30,6 +30,15 @@ The selection mode controls the items **inside** a layout. Set a default under *
 
 Keep **Preserve empty positions** on to leave gaps as items disappear. Choose **Compact** to close gaps. To arrange a pack yourself, open the preview, drag its cells and choose **Save order**. If several alternatives share a slot, select **Best** or lock a choice first.
 
+## Plan a combat trip
+
+Try **Best** and **Automatic** for a single loadout. The combined layout keeps worn gear on the left and a four-by-seven inventory on the right. Each food or potion occupies one cell per item. A stack of arrows or runes occupies one cell. Spare choices and overflow appear below. In Banked mode the number of repeated icons is limited to the number in the bank. An icon is a planning aid. RuneLite still uses your selected withdrawal quantity.
+
+- The preview uses larger icons with red for melee, green for ranged, blue for magic and gold for supplies. Hover for the item, section and total target. The bank itself uses RuneLite’s usual appearance.
+- A divine rune pouch takes one inventory space. Its rune stacks appear below worn gear. A regular pouch is an alternative on suitable three-rune setups. Ammunition uses the equipped slot and a second stack can use the quiver. When Ava’s replaces the quiver in a bundled two-ammo setup, the spare stack takes the place of one food or brew.
+- Search for `toa solo 300`, `toa duo 500 dehydration`, `toa 8 man 350 no keris` or `toa ancients`. The 13 Tombs of Amascut presets assume a pickaxe is stored at the Path of Het. Set one up there before using the layouts. Dehydration presets carry the sun keris and omit brews. The team size and raid level are planning suggestions. Coordinate roles and invocations with your group.
+- **Restock** lists consumables. **Take** accounts for items already carried and the available bank stock. **Short** is what you still lack. Check weapon and equipment charges separately using the refill hints. The plugin does not guess remaining charges from item quantities.
+
 ## Make a pack your own
 
 - Use **Tools → Manage profiles** for separate setups on one character. **Tools → Undo last change** restores a recent edit in the current session.
@@ -40,7 +49,7 @@ Keep **Preserve empty positions** on to leave gaps as items disappear. Choose **
 
 ## What the checks cover
 
-The plugin reads your personal bank, inventory and worn equipment. Outside the bank, counts use the last bank visit in this session. Reopen the bank to refresh them. Group storage, the seed vault and items inside containers are outside this check.
+The plugin reads your personal bank, inventory and worn equipment. Outside the bank, counts use the last bank visit in this session. Reopen the bank to refresh them. Carried counts include runes in your carried rune pouch and ammo in your worn or carried quiver. Group storage, the seed vault and other containers are outside this check.
 
 **Ready** counts required slots across those three sources. Gear checks cover selected skill thresholds. Verify quest unlocks, travel access, switches and Wilderness risk yourself. Rankings follow the author’s preferences. The plugin does not calculate damage. **Bank review** only offers suggestions. An item outside your packs may still be useful.
 

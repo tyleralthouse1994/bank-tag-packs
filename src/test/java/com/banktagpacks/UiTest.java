@@ -7,14 +7,17 @@ import static org.junit.Assert.*;
 
 import com.google.gson.Gson;
 
+import net.runelite.client.ui.laf.RuneLiteLAF;
+
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -25,15 +28,38 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.LookAndFeel;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.View;
 
 /** Renders lightweight Swing content only. No client, credentials or desktop windows. */
 public class UiTest {
     private static Catalog catalog;
+    private static LookAndFeel original;
 
     @BeforeClass
-    public static void load() throws IOException {
+    public static void load() throws Exception {
         catalog = new Catalog();
+        SwingUtilities.invokeAndWait(
+                () -> {
+                    original = UIManager.getLookAndFeel();
+                    assertTrue(RuneLiteLAF.setup());
+                });
+    }
+
+    @AfterClass
+    public static void restoreTheme() throws Exception {
+        SwingUtilities.invokeAndWait(
+                () -> {
+                    try {
+                        UIManager.setLookAndFeel(original);
+                    } catch (UnsupportedLookAndFeelException ex) {
+                        throw new AssertionError(ex);
+                    }
+                });
     }
 
     private static void session(Consumer<LibraryPanel> test) throws Exception {
@@ -60,7 +86,7 @@ public class UiTest {
 
     private static JButton button(Container parent, String text) {
         return find(parent, JButton.class).stream()
-                .filter(b -> text.equals(b.getText()))
+                .filter(b -> text.equals(b.getActionCommand()))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Button unavailable: " + text));
     }
@@ -85,6 +111,25 @@ public class UiTest {
             if (child instanceof Container) arrange((Container) child);
     }
 
+    private static void assertFits(JComponent control, String caption, int iconWidth) {
+        if (caption == null || caption.isEmpty()) return;
+        Insets insets = control.getInsets();
+        int width = control.getWidth() - insets.left - insets.right - iconWidth;
+        int height = control.getHeight() - insets.top - insets.bottom;
+        View html = (View) control.getClientProperty(BasicHTML.propertyKey);
+        if (html == null)
+            assertTrue(
+                    caption + " clipped at " + width,
+                    control.getFontMetrics(control.getFont()).stringWidth(caption) <= width);
+        else {
+            assertTrue(
+                    caption + " clipped at " + width, html.getPreferredSpan(View.X_AXIS) <= width);
+            assertTrue(
+                    caption + " clipped at " + height,
+                    html.getPreferredSpan(View.Y_AXIS) <= height);
+        }
+    }
+
     private static void paint(JComponent view, String name) {
         boolean sidebar = view instanceof LibraryPanel;
         int w = sidebar ? 225 : 712;
@@ -99,6 +144,8 @@ public class UiTest {
         } finally {
             g.dispose();
         }
+        for (JButton b : find(view, JButton.class)) assertFits(b, b.getText(), 0);
+        for (JLabel l : find(view, JLabel.class)) assertFits(l, l.getText(), 0);
         assertTrue(
                 name,
                 find(view, JScrollPane.class).stream()
@@ -109,6 +156,45 @@ public class UiTest {
         long colors =
                 java.util.Arrays.stream(pixels.getRGB(0, 0, w, h, null, 0, w)).distinct().count();
         assertTrue(name + " rendered no controls", colors > 5);
+    }
+
+    @Test
+    public void sidebarFitsLongCaptionsAndQuantitiesAtRuneLiteWidth() throws Exception {
+        session(
+                v -> {
+                    v.book.scope = Scope.Complete;
+                    v.book.iconSize = 32;
+                    Pack p = catalog.all.get("b-toa-expert");
+                    v.book.enable(p, true);
+                    v.book.recent.add(p.key);
+                    v.go(0);
+                    paint(v, "recent");
+                    assertTrue(label(v, v.matches().size() + " layouts"));
+                    JButton recent = button(v, p.label());
+                    assertFits(recent, recent.getText(), v.book.iconSize + recent.getIconTextGap());
+                    recent.doClick(0);
+                    paint(v, "raid");
+                    assertTrue(button(v, "Imbued Saradomin cape").getText().contains("<br>"));
+                    v.book.favorites.add(p.key);
+                    v.go(2);
+                    paint(v, "favorites");
+                    v.go(1);
+                    paint(v, "enabled");
+                    Pack custom =
+                            v.book.save(
+                                    catalog,
+                                    "long",
+                                    "Fishing & cooking " + "W".repeat(48),
+                                    "Important supplies for the fishing trip=999999999*Coins");
+                    v.stock.known = true;
+                    v.stock.bank.put(custom.icon(), 500000000);
+                    v.inspect(custom);
+                    paint(v, "long");
+                    assertTrue(
+                            find(v, JLabel.class).stream()
+                                    .anyMatch(
+                                            l -> "500000000/999999999".equals(l.getToolTipText())));
+                });
     }
 
     @Test
@@ -146,12 +232,12 @@ public class UiTest {
                 v -> {
                     choose(v, Scope.Complete);
                     find(v, JButton.class).stream()
-                            .filter(b -> b.getText() != null && b.getText().contains("Bosses"))
+                            .filter(b -> String.valueOf(b.getActionCommand()).contains("Bosses"))
                             .findFirst()
                             .orElseThrow()
                             .doClick(0);
                     find(v, JButton.class).stream()
-                            .filter(b -> b.getText() != null && b.getText().startsWith("+ "))
+                            .filter(b -> String.valueOf(b.getActionCommand()).startsWith("+ "))
                             .findFirst()
                             .orElseThrow()
                             .doClick(0);

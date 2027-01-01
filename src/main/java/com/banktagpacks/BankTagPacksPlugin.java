@@ -3,18 +3,23 @@ package com.banktagpacks;
 import com.google.gson.Gson;
 
 import net.runelite.api.Client;
+import net.runelite.api.EnumComposition;
+import net.runelite.api.EnumID;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.Menu;
 import net.runelite.api.MenuAction;
+import net.runelite.api.ParamID;
 import net.runelite.api.ScriptID;
 import net.runelite.api.Skill;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.JavaScriptCallback;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetType;
@@ -78,6 +83,19 @@ public final class BankTagPacksPlugin extends Plugin {
     private String tag;
     private Layout active;
     private int[] slots;
+    private int[] thresholds;
+    private static final int[] RUNE_TYPES = {
+        VarbitID.RUNE_POUCH_TYPE_1,
+        VarbitID.RUNE_POUCH_TYPE_2,
+        VarbitID.RUNE_POUCH_TYPE_3,
+        VarbitID.RUNE_POUCH_TYPE_4
+    };
+    private static final int[] RUNE_COUNTS = {
+        VarbitID.RUNE_POUCH_QUANTITY_1,
+        VarbitID.RUNE_POUCH_QUANTITY_2,
+        VarbitID.RUNE_POUCH_QUANTITY_3,
+        VarbitID.RUNE_POUCH_QUANTITY_4
+    };
     private boolean bankOnly;
     private final Set<Integer> filter = new HashSet<>();
     private Widget chest;
@@ -298,6 +316,16 @@ public final class BankTagPacksPlugin extends Plugin {
     }
 
     @Subscribe
+    public void onVarbitChanged(VarbitChanged event) {
+        int varp = event.getVarpId();
+        if (varp == VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO
+                || varp == VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO_AMOUNT) dirty = true;
+        for (int i = 0; i < RUNE_TYPES.length; i++)
+            if (event.getVarbitId() == RUNE_TYPES[i] || event.getVarbitId() == RUNE_COUNTS[i])
+                dirty = true;
+    }
+
+    @Subscribe
     public void onWidgetLoaded(WidgetLoaded e) {
         if (e.getGroupId() == InterfaceID.BANKMAIN) dirty = true;
     }
@@ -348,6 +376,7 @@ public final class BankTagPacksPlugin extends Plugin {
         }
         readContainer(snapshot, InventoryID.INV, snapshot.bag);
         readContainer(snapshot, InventoryID.WORN, snapshot.worn);
+        readCarriedSupplies(snapshot);
         int skills = client.getRealSkillLevels().length;
         for (Skill skill : Skill.values())
             if (skill.ordinal() < skills)
@@ -359,6 +388,42 @@ public final class BankTagPacksPlugin extends Plugin {
                     if (panel != null && Objects.equals(profile, config.getRSProfileKey()))
                         panel.update(profile, snapshot);
                 });
+    }
+
+    // Only count container contents when that container is actually carried.
+    private void readCarriedSupplies(Planner.Stock snapshot) {
+        int capacity = 0;
+        boolean quiver = false;
+        for (int item : snapshot.bag.keySet()) {
+            int base = items.canonicalize(item);
+            if (base == ItemID.DIVINE_RUNE_POUCH
+                    || item == ItemID.DIVINE_RUNE_POUCH
+                    || item == ItemID.DIVINE_RUNE_POUCH_TROUVER) capacity = 4;
+            if (base == ItemID.BH_RUNE_POUCH
+                    || item == ItemID.BH_RUNE_POUCH
+                    || item == ItemID.BH_RUNE_POUCH_TROUVER) capacity = Math.max(capacity, 3);
+            if (items.getItemComposition(item).getIntValue(ParamID.QUIVER_AMMO_AVAILABLE) == 1)
+                quiver = true;
+        }
+        if (capacity > 0) {
+            EnumComposition mapping = client.getEnum(EnumID.RUNEPOUCH_RUNE);
+            for (int i = 0; i < capacity; i++) {
+                int rune = client.getVarbitValue(RUNE_TYPES[i]);
+                int qty = client.getVarbitValue(RUNE_COUNTS[i]);
+                if (rune > 0 && qty > 0) {
+                    int id = mapping.getIntValue(rune);
+                    if (id > 0) snapshot.container.put(id, qty);
+                }
+            }
+        }
+        for (int id : snapshot.worn.keySet())
+            if (items.getItemComposition(id).getIntValue(ParamID.QUIVER_AMMO_AVAILABLE) == 1)
+                quiver = true;
+        if (quiver) {
+            int ammo = client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO);
+            int qty = client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO_AMOUNT);
+            if (ammo > 0 && qty > 0) snapshot.container.put(ammo, qty);
+        }
     }
 
     private void readContainer(Planner.Stock s, int type, Map<Integer, Integer> out) {
@@ -428,10 +493,11 @@ public final class BankTagPacksPlugin extends Plugin {
         tag = null;
         active = null;
         slots = null;
+        thresholds = null;
     }
 
     // Pass an in-memory Layout to core Bank Tags. Never save another plugin's configuration.
-    void open(String profile, String key, int[] grid, boolean strict) {
+    void open(String profile, String key, int[] grid, boolean strict, int[] minimum) {
         thread.invokeLater(
                 () -> {
                     if (panel == null
@@ -444,6 +510,7 @@ public final class BankTagPacksPlugin extends Plugin {
                         name = "btp " + UUID.randomUUID();
                     tag = name;
                     slots = grid.clone();
+                    thresholds = minimum.clone();
                     bankOnly = strict;
                     active = new Layout(tag);
                     updateLayout();
@@ -464,18 +531,30 @@ public final class BankTagPacksPlugin extends Plugin {
     private void updateLayout() {
         ItemContainer bank = client.getItemContainer(InventoryID.BANK);
         if (bank == null || active == null) return;
-        applyLayout(active, filter, slots, bankOnly, bank.getItems());
+        applyLayout(active, filter, slots, bankOnly, bank.getItems(), thresholds);
     }
 
     static void applyLayout(
             Layout active, Set<Integer> filter, int[] slots, boolean bankOnly, Item[] bankItems) {
+        applyLayout(active, filter, slots, bankOnly, bankItems, null);
+    }
+
+    static void applyLayout(
+            Layout active,
+            Set<Integer> filter,
+            int[] slots,
+            boolean bankOnly,
+            Item[] bankItems,
+            int[] thresholds) {
         filter.clear();
         if (active.size() != slots.length) active.resize(slots.length);
-        Set<Integer> present = new HashSet<>();
-        for (Item item : bankItems) if (item.getQuantity() > 0) present.add(item.getId());
+        Map<Integer, Integer> present = new HashMap<>();
+        for (Item item : bankItems)
+            if (item.getQuantity() > 0) present.put(item.getId(), item.getQuantity());
         for (int i = 0; i < slots.length; i++) {
             int item = slots[i];
-            if (item > 0 && (!bankOnly || present.contains(item))) {
+            int need = thresholds == null ? 1 : Math.max(1, thresholds[i]);
+            if (item > 0 && (!bankOnly || present.getOrDefault(item, 0) >= need)) {
                 active.setItemAtPos(item, i);
                 filter.add(item);
             } else active.removeItemAtPos(i);

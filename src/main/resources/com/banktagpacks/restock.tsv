@@ -1,0 +1,2012 @@
+# Exact item names from the local catalog. One item per line.
+# Ration means an unstackable food or potion. Units are items, never doses.
+# Supply means another expendable. Check means a manual charge reminder for owned items.
+# OSRS Wiki references for classification and recharge materials
+# https://oldschool.runescape.wiki/w/Food
+# https://oldschool.runescape.wiki/w/Potions
+# https://oldschool.runescape.wiki/w/Ammunition
+# https://oldschool.runescape.wiki/w/Configure-Charges
+# https://oldschool.runescape.wiki/w/Powered_staves
+# https://oldschool.runescape.wiki/w/Toxic_blowpipe
+# https://oldschool.runescape.wiki/w/Vyre_well
+# https://oldschool.runescape.wiki/w/Crystal_equipment
+# https://oldschool.runescape.wiki/w/Container_items
+Ration	Absorption (1)
+Ration	Absorption (2)
+Ration	Absorption (3)
+Ration	Absorption (4)
+Ration	Admiral pie
+Ration	Agility mix(1)
+Ration	Agility mix(2)
+Ration	Agility potion(1)
+Ration	Agility potion(2)
+Ration	Agility potion(3)
+Ration	Agility potion(4)
+Ration	Anchovies
+Ration	Anchovy pizza
+Ration	Ancient brew(1)
+Ration	Ancient brew(2)
+Ration	Ancient brew(3)
+Ration	Ancient brew(4)
+Ration	Ancient mix(1)
+Ration	Ancient mix(2)
+Ration	Anglerfish
+Ration	Anti-poison supermix(1)
+Ration	Anti-poison supermix(2)
+Ration	Anti-venom(1)
+Ration	Anti-venom(2)
+Ration	Anti-venom(3)
+Ration	Anti-venom(4)
+Ration	Anti-venom+(1)
+Ration	Anti-venom+(2)
+Ration	Anti-venom+(3)
+Ration	Anti-venom+(4)
+Ration	Antidote+ mix(1)
+Ration	Antidote+ mix(2)
+Ration	Antidote+(1)
+Ration	Antidote+(2)
+Ration	Antidote+(3)
+Ration	Antidote+(4)
+Ration	Antidote++(1)
+Ration	Antidote++(2)
+Ration	Antidote++(3)
+Ration	Antidote++(4)
+Ration	Antifire mix(1)
+Ration	Antifire mix(2)
+Ration	Antifire potion(1)
+Ration	Antifire potion(2)
+Ration	Antifire potion(3)
+Ration	Antifire potion(4)
+Ration	Antipoison (+)(1)
+Ration	Antipoison (+)(2)
+Ration	Antipoison (+)(3)
+Ration	Antipoison (+)(4)
+Ration	Antipoison (-)(1)
+Ration	Antipoison (-)(2)
+Ration	Antipoison (-)(3)
+Ration	Antipoison (-)(4)
+Ration	Antipoison mix(1)
+Ration	Antipoison mix(2)
+Ration	Antipoison potion (1)
+Ration	Antipoison potion (2)
+Ration	Antipoison potion (3)
+Ration	Antipoison potion (4)
+Ration	Antipoison(1)
+Ration	Antipoison(2)
+Ration	Antipoison(3)
+Ration	Antipoison(4)
+Ration	Apple pie
+Ration	Armadyl brew(1)
+Ration	Armadyl brew(2)
+Ration	Armadyl brew(3)
+Ration	Armadyl brew(4)
+Ration	Asgarnian ale
+Ration	Attack mix(1)
+Ration	Attack mix(2)
+Ration	Attack potion(1)
+Ration	Attack potion(2)
+Ration	Attack potion(3)
+Ration	Attack potion(4)
+Ration	Axeman's folly
+Ration	Baked potato
+Ration	Banana
+Ration	Bandages
+Ration	Bass
+Ration	Bastion potion(1)
+Ration	Bastion potion(2)
+Ration	Bastion potion(3)
+Ration	Bastion potion(4)
+Ration	Battlemage potion(1)
+Ration	Battlemage potion(2)
+Ration	Battlemage potion(3)
+Ration	Battlemage potion(4)
+Ration	Beer
+Ration	Black warlock mix (1)
+Ration	Black warlock mix (2)
+Ration	Blighted anglerfish
+Ration	Blighted karambwan
+Ration	Blighted manta ray
+Ration	Blighted overload (1)
+Ration	Blighted overload (2)
+Ration	Blighted overload (3)
+Ration	Blighted overload (4)
+Ration	Blighted super restore(1)
+Ration	Blighted super restore(2)
+Ration	Blighted super restore(3)
+Ration	Blighted super restore(4)
+Ration	Botanical pie
+Ration	Bottle of wine
+Ration	Bread
+Ration	Cabbage
+Ration	Cake
+Ration	Castlewars brew(1)
+Ration	Castlewars brew(2)
+Ration	Castlewars brew(3)
+Ration	Castlewars brew(4)
+Ration	Catfish
+Ration	Cave eel
+Ration	Cavefish
+Ration	Cheese
+Ration	Chef's delight
+Ration	Chilli potato
+Ration	Chocolate bar
+Ration	Chocolate cake
+Ration	Chocolate slice
+Ration	Cider
+Ration	Cod
+Ration	Combat mix(1)
+Ration	Combat mix(2)
+Ration	Combat potion(1)
+Ration	Combat potion(2)
+Ration	Combat potion(3)
+Ration	Combat potion(4)
+Ration	Compost potion(1)
+Ration	Compost potion(2)
+Ration	Compost potion(3)
+Ration	Compost potion(4)
+Ration	Cooked barb-tailed kebbit
+Ration	Cooked chicken
+Ration	Cooked chompy
+Ration	Cooked dashing kebbit
+Ration	Cooked giant crab meat
+Ration	Cooked graahk
+Ration	Cooked karambwan
+Ration	Cooked kyatt
+Ration	Cooked larupia
+Ration	Cooked meat
+Ration	Cooked moonlight antelope
+Ration	Cooked pyre fox
+Ration	Cooked rabbit
+Ration	Cooked sunlight antelope
+Ration	Cooked sweetcorn
+Ration	Cooked wild kebbit
+Ration	Corrupted paddlefish
+Ration	Crystal paddlefish
+Ration	Curry
+Ration	Dark crab
+Ration	Defence mix(1)
+Ration	Defence mix(2)
+Ration	Defence potion(1)
+Ration	Defence potion(2)
+Ration	Defence potion(3)
+Ration	Defence potion(4)
+Ration	Divine bastion potion(1)
+Ration	Divine bastion potion(2)
+Ration	Divine bastion potion(3)
+Ration	Divine bastion potion(4)
+Ration	Divine battlemage potion(1)
+Ration	Divine battlemage potion(2)
+Ration	Divine battlemage potion(3)
+Ration	Divine battlemage potion(4)
+Ration	Divine magic potion(1)
+Ration	Divine magic potion(2)
+Ration	Divine magic potion(3)
+Ration	Divine magic potion(4)
+Ration	Divine ranging potion(1)
+Ration	Divine ranging potion(2)
+Ration	Divine ranging potion(3)
+Ration	Divine ranging potion(4)
+Ration	Divine super attack potion(1)
+Ration	Divine super attack potion(2)
+Ration	Divine super attack potion(3)
+Ration	Divine super attack potion(4)
+Ration	Divine super combat potion(1)
+Ration	Divine super combat potion(2)
+Ration	Divine super combat potion(3)
+Ration	Divine super combat potion(4)
+Ration	Divine super defence potion(1)
+Ration	Divine super defence potion(2)
+Ration	Divine super defence potion(3)
+Ration	Divine super defence potion(4)
+Ration	Divine super strength potion(1)
+Ration	Divine super strength potion(2)
+Ration	Divine super strength potion(3)
+Ration	Divine super strength potion(4)
+Ration	Dragon bitter
+Ration	Dragonfruit pie
+Ration	Dwarven stout
+Ration	Egg potato
+Ration	Egniol potion (1)
+Ration	Egniol potion (2)
+Ration	Egniol potion (3)
+Ration	Egniol potion (4)
+Ration	Elder (+)(1)
+Ration	Elder (+)(2)
+Ration	Elder (+)(3)
+Ration	Elder (+)(4)
+Ration	Elder (-)(1)
+Ration	Elder (-)(2)
+Ration	Elder (-)(3)
+Ration	Elder (-)(4)
+Ration	Elder potion (1)
+Ration	Elder potion (2)
+Ration	Elder potion (3)
+Ration	Elder potion (4)
+Ration	Energy mix(1)
+Ration	Energy mix(2)
+Ration	Energy potion(1)
+Ration	Energy potion(2)
+Ration	Energy potion(3)
+Ration	Energy potion(4)
+Ration	Extended anti-venom+(1)
+Ration	Extended anti-venom+(2)
+Ration	Extended anti-venom+(3)
+Ration	Extended anti-venom+(4)
+Ration	Extended antifire mix(1)
+Ration	Extended antifire mix(2)
+Ration	Extended antifire(1)
+Ration	Extended antifire(2)
+Ration	Extended antifire(3)
+Ration	Extended antifire(4)
+Ration	Extended stamina potion(1)
+Ration	Extended stamina potion(2)
+Ration	Extended stamina potion(3)
+Ration	Extended stamina potion(4)
+Ration	Extended super antifire mix(1)
+Ration	Extended super antifire mix(2)
+Ration	Extended super antifire(1)
+Ration	Extended super antifire(2)
+Ration	Extended super antifire(3)
+Ration	Extended super antifire(4)
+Ration	Extreme energy potion(1)
+Ration	Extreme energy potion(2)
+Ration	Extreme energy potion(3)
+Ration	Extreme energy potion(4)
+Ration	Fish pie
+Ration	Fishing mix(1)
+Ration	Fishing mix(2)
+Ration	Fishing potion(1)
+Ration	Fishing potion(2)
+Ration	Fishing potion(3)
+Ration	Fishing potion(4)
+Ration	Forgotten brew(1)
+Ration	Forgotten brew(2)
+Ration	Forgotten brew(3)
+Ration	Forgotten brew(4)
+Ration	Foul chunky potion (1)
+Ration	Foul chunky potion (2)
+Ration	Foul chunky potion (3)
+Ration	Foul chunky potion (4)
+Ration	Garden pie
+Ration	Goading potion(1)
+Ration	Goading potion(2)
+Ration	Goading potion(3)
+Ration	Goading potion(4)
+Ration	Goblin potion(1)
+Ration	Goblin potion(2)
+Ration	Goblin potion(3)
+Ration	Goblin potion(4)
+Ration	Greenman's ale
+Ration	Grog
+Ration	Guthix balance(1)
+Ration	Guthix balance(2)
+Ration	Guthix balance(3)
+Ration	Guthix balance(4)
+Ration	Guthix rest(1)
+Ration	Guthix rest(2)
+Ration	Guthix rest(3)
+Ration	Guthix rest(4)
+Ration	Haddock
+Ration	Haemostatic dressing (1)
+Ration	Haemostatic dressing (2)
+Ration	Haemostatic dressing (3)
+Ration	Haemostatic dressing (4)
+Ration	Half a botanical pie
+Ration	Half a dragonfruit pie
+Ration	Half a fish pie
+Ration	Half a garden pie
+Ration	Half a meat pie
+Ration	Half a mushroom pie
+Ration	Half a redberry pie
+Ration	Half a summer pie
+Ration	Half a wild pie
+Ration	Half an admiral pie
+Ration	Half an apple pie
+Ration	Halibut
+Ration	Healing vial(1)
+Ration	Healing vial(2)
+Ration	Healing vial(3)
+Ration	Healing vial(4)
+Ration	Herring
+Ration	Hunter potion(1)
+Ration	Hunter potion(2)
+Ration	Hunter potion(3)
+Ration	Hunter potion(4)
+Ration	Hunting mix(1)
+Ration	Hunting mix(2)
+Ration	Jug of wine
+Ration	Kebab
+Ration	Kodai (+)(1)
+Ration	Kodai (+)(2)
+Ration	Kodai (+)(3)
+Ration	Kodai (+)(4)
+Ration	Kodai (-)(1)
+Ration	Kodai (-)(2)
+Ration	Kodai (-)(3)
+Ration	Kodai (-)(4)
+Ration	Kodai potion (1)
+Ration	Kodai potion (2)
+Ration	Kodai potion (3)
+Ration	Kodai potion (4)
+Ration	Lava eel
+Ration	Lobster
+Ration	Mackerel
+Ration	Magic essence mix(1)
+Ration	Magic essence mix(2)
+Ration	Magic essence(1)
+Ration	Magic essence(2)
+Ration	Magic essence(3)
+Ration	Magic essence(4)
+Ration	Magic mix(1)
+Ration	Magic mix(2)
+Ration	Magic potion(1)
+Ration	Magic potion(2)
+Ration	Magic potion(3)
+Ration	Magic potion(4)
+Ration	Manta ray
+Ration	Marlin
+Ration	Meat pie
+Ration	Meat pizza
+Ration	Menaphite remedy(1)
+Ration	Menaphite remedy(2)
+Ration	Menaphite remedy(3)
+Ration	Menaphite remedy(4)
+Ration	Mint cake
+Ration	Monkfish
+Ration	Moonlight mead
+Ration	Moonlight moth
+Ration	Moonlight moth mix (1)
+Ration	Moonlight moth mix (2)
+Ration	Moonlight potion(1)
+Ration	Moonlight potion(2)
+Ration	Moonlight potion(3)
+Ration	Moonlight potion(4)
+Ration	Mushroom pie
+Ration	Mushroom potato
+Ration	Nectar (1)
+Ration	Nectar (2)
+Ration	Nectar (3)
+Ration	Nectar (4)
+Ration	Onion
+Ration	Overload (+)(1)
+Ration	Overload (+)(2)
+Ration	Overload (+)(3)
+Ration	Overload (+)(4)
+Ration	Overload (-)(1)
+Ration	Overload (-)(2)
+Ration	Overload (-)(3)
+Ration	Overload (-)(4)
+Ration	Overload (1)
+Ration	Overload (2)
+Ration	Overload (3)
+Ration	Overload (4)
+Ration	Paddlefish
+Ration	Papaya fruit
+Ration	Peach
+Ration	Pike
+Ration	Pineapple chunks
+Ration	Pineapple pizza
+Ration	Pineapple ring
+Ration	Plain pizza
+Ration	Potato with butter
+Ration	Potato with cheese
+Ration	Potion of power(1)
+Ration	Potion of power(2)
+Ration	Potion of power(3)
+Ration	Potion of power(4)
+Ration	Prayer enhance (+)(1)
+Ration	Prayer enhance (+)(2)
+Ration	Prayer enhance (+)(3)
+Ration	Prayer enhance (+)(4)
+Ration	Prayer enhance (-)(1)
+Ration	Prayer enhance (-)(2)
+Ration	Prayer enhance (-)(3)
+Ration	Prayer enhance (-)(4)
+Ration	Prayer enhance (1)
+Ration	Prayer enhance (2)
+Ration	Prayer enhance (3)
+Ration	Prayer enhance (4)
+Ration	Prayer mix(1)
+Ration	Prayer mix(2)
+Ration	Prayer potion(1)
+Ration	Prayer potion(2)
+Ration	Prayer potion(3)
+Ration	Prayer potion(4)
+Ration	Prayer regeneration potion(1)
+Ration	Prayer regeneration potion(2)
+Ration	Prayer regeneration potion(3)
+Ration	Prayer regeneration potion(4)
+Ration	Putrid sticky potion (1)
+Ration	Putrid sticky potion (2)
+Ration	Putrid sticky potion (3)
+Ration	Putrid sticky potion (4)
+Ration	Rainbow fish
+Ration	Rancid slimy potion (1)
+Ration	Rancid slimy potion (2)
+Ration	Rancid slimy potion (3)
+Ration	Rancid slimy potion (4)
+Ration	Ranging mix(1)
+Ration	Ranging mix(2)
+Ration	Ranging potion(1)
+Ration	Ranging potion(2)
+Ration	Ranging potion(3)
+Ration	Ranging potion(4)
+Ration	Rank frothy potion (1)
+Ration	Rank frothy potion (2)
+Ration	Rank frothy potion (3)
+Ration	Rank frothy potion (4)
+Ration	Redberry pie
+Ration	Rejuvenation potion (1)
+Ration	Rejuvenation potion (2)
+Ration	Rejuvenation potion (3)
+Ration	Rejuvenation potion (4)
+Ration	Relicym's balm(1)
+Ration	Relicym's balm(2)
+Ration	Relicym's balm(3)
+Ration	Relicym's balm(4)
+Ration	Relicym's mix(1)
+Ration	Relicym's mix(2)
+Ration	Restore mix(1)
+Ration	Restore mix(2)
+Ration	Restore potion(1)
+Ration	Restore potion(2)
+Ration	Restore potion(3)
+Ration	Restore potion(4)
+Ration	Revitalisation (+)(1)
+Ration	Revitalisation (+)(2)
+Ration	Revitalisation (+)(3)
+Ration	Revitalisation (+)(4)
+Ration	Revitalisation (-)(1)
+Ration	Revitalisation (-)(2)
+Ration	Revitalisation (-)(3)
+Ration	Revitalisation (-)(4)
+Ration	Revitalisation potion (1)
+Ration	Revitalisation potion (2)
+Ration	Revitalisation potion (3)
+Ration	Revitalisation potion (4)
+Ration	Roast beast meat
+Ration	Roast bird meat
+Ration	Roast rabbit
+Ration	Ruby harvest mix (1)
+Ration	Ruby harvest mix (2)
+Ration	Salmon
+Ration	Sanfew serum(1)
+Ration	Sanfew serum(2)
+Ration	Sanfew serum(3)
+Ration	Sanfew serum(4)
+Ration	Sapphire glacialis mix (1)
+Ration	Sapphire glacialis mix (2)
+Ration	Saradomin brew(1)
+Ration	Saradomin brew(2)
+Ration	Saradomin brew(3)
+Ration	Saradomin brew(4)
+Ration	Sardine
+Ration	Sea turtle
+Ration	Serum 207 (1)
+Ration	Serum 207 (2)
+Ration	Serum 207 (3)
+Ration	Serum 207 (4)
+Ration	Serum 208 (1)
+Ration	Serum 208 (2)
+Ration	Serum 208 (3)
+Ration	Serum 208 (4)
+Ration	Shark
+Ration	Shrimps
+Ration	Slayer's respite
+Ration	Slice of cake
+Ration	Snowy knight mix (1)
+Ration	Snowy knight mix (2)
+Ration	Spicy stew
+Ration	Stamina mix(1)
+Ration	Stamina mix(2)
+Ration	Stamina potion(1)
+Ration	Stamina potion(2)
+Ration	Stamina potion(3)
+Ration	Stamina potion(4)
+Ration	Stew
+Ration	Strawberry
+Ration	Strength mix(1)
+Ration	Strength mix(2)
+Ration	Strength potion(1)
+Ration	Strength potion(2)
+Ration	Strength potion(3)
+Ration	Strength potion(4)
+Ration	Summer pie
+Ration	Sunlight moth
+Ration	Sunlight moth mix (1)
+Ration	Sunlight moth mix (2)
+Ration	Super antifire mix(1)
+Ration	Super antifire mix(2)
+Ration	Super antifire potion(1)
+Ration	Super antifire potion(2)
+Ration	Super antifire potion(3)
+Ration	Super antifire potion(4)
+Ration	Super attack(1)
+Ration	Super attack(2)
+Ration	Super attack(3)
+Ration	Super attack(4)
+Ration	Super combat potion(1)
+Ration	Super combat potion(2)
+Ration	Super combat potion(3)
+Ration	Super combat potion(4)
+Ration	Super def. mix(1)
+Ration	Super def. mix(2)
+Ration	Super defence(1)
+Ration	Super defence(2)
+Ration	Super defence(3)
+Ration	Super defence(4)
+Ration	Super energy mix(1)
+Ration	Super energy mix(2)
+Ration	Super energy(1)
+Ration	Super energy(2)
+Ration	Super energy(3)
+Ration	Super energy(4)
+Ration	Super fishing potion(1)
+Ration	Super fishing potion(2)
+Ration	Super fishing potion(3)
+Ration	Super fishing potion(4)
+Ration	Super hunter potion(1)
+Ration	Super hunter potion(2)
+Ration	Super hunter potion(3)
+Ration	Super hunter potion(4)
+Ration	Super magic potion (1)
+Ration	Super magic potion (2)
+Ration	Super magic potion (3)
+Ration	Super magic potion (4)
+Ration	Super ranging (1)
+Ration	Super ranging (2)
+Ration	Super ranging (3)
+Ration	Super ranging (4)
+Ration	Super restore mix(1)
+Ration	Super restore mix(2)
+Ration	Super restore(1)
+Ration	Super restore(2)
+Ration	Super restore(3)
+Ration	Super restore(4)
+Ration	Super str. mix(1)
+Ration	Super str. mix(2)
+Ration	Super strength(1)
+Ration	Super strength(2)
+Ration	Super strength(3)
+Ration	Super strength(4)
+Ration	Superantipoison(1)
+Ration	Superantipoison(2)
+Ration	Superantipoison(3)
+Ration	Superantipoison(4)
+Ration	Superattack mix(1)
+Ration	Superattack mix(2)
+Ration	Surge potion(1)
+Ration	Surge potion(2)
+Ration	Surge potion(3)
+Ration	Surge potion(4)
+Ration	Swordfish
+Ration	Tears of Elidinis (1)
+Ration	Tears of Elidinis (2)
+Ration	Tears of Elidinis (3)
+Ration	Tears of Elidinis (4)
+Ration	Tomato
+Ration	Trout
+Ration	Tuna
+Ration	Tuna potato
+Ration	Twisted (+)(1)
+Ration	Twisted (+)(2)
+Ration	Twisted (+)(3)
+Ration	Twisted (+)(4)
+Ration	Twisted (-)(1)
+Ration	Twisted (-)(2)
+Ration	Twisted (-)(3)
+Ration	Twisted (-)(4)
+Ration	Twisted potion (1)
+Ration	Twisted potion (2)
+Ration	Twisted potion (3)
+Ration	Twisted potion (4)
+Ration	Ugthanki kebab
+Ration	Watermelon slice
+Ration	Wild pie
+Ration	Wizard's mind bomb
+Ration	Xeric's aid (+)(1)
+Ration	Xeric's aid (+)(2)
+Ration	Xeric's aid (+)(3)
+Ration	Xeric's aid (+)(4)
+Ration	Xeric's aid (-)(1)
+Ration	Xeric's aid (-)(2)
+Ration	Xeric's aid (-)(3)
+Ration	Xeric's aid (-)(4)
+Ration	Xeric's aid (1)
+Ration	Xeric's aid (2)
+Ration	Xeric's aid (3)
+Ration	Xeric's aid (4)
+Ration	Zamorak brew(1)
+Ration	Zamorak brew(2)
+Ration	Zamorak brew(3)
+Ration	Zamorak brew(4)
+Ration	Zamorak mix(1)
+Ration	Zamorak mix(2)
+Supply	'perfect' gold ore
+Supply	Abyssal ashes
+Supply	Achey tree logs
+Supply	Acorn
+Supply	Adamant arrow
+Supply	Adamant arrow(p)
+Supply	Adamant arrow(p+)
+Supply	Adamant arrow(p++)
+Supply	Adamant arrowtips
+Supply	Adamant bolts
+Supply	Adamant bolts (p)
+Supply	Adamant bolts (p+)
+Supply	Adamant bolts (p++)
+Supply	Adamant bolts(unf)
+Supply	Adamant brutal
+Supply	Adamant cannonball
+Supply	Adamant chainshot cannonball
+Supply	Adamant crossbow (u)
+Supply	Adamant dart
+Supply	Adamant dart tip
+Supply	Adamant dart(p)
+Supply	Adamant dart(p+)
+Supply	Adamant dart(p++)
+Supply	Adamant fire arrow
+Supply	Adamant incendiary cannonball
+Supply	Adamant javelin
+Supply	Adamant javelin(p)
+Supply	Adamant javelin(p+)
+Supply	Adamant javelin(p++)
+Supply	Adamant knife
+Supply	Adamant knife(p)
+Supply	Adamant knife(p+)
+Supply	Adamant knife(p++)
+Supply	Adamant thrownaxe
+Supply	Adamantite bar
+Supply	Adamantite limbs
+Supply	Adamantite nails
+Supply	Adamantite ore
+Supply	Aether rune
+Supply	Aga paste
+Supply	Air orb
+Supply	Air rune
+Supply	Alan's blessed bones
+Supply	Alan's bones
+Supply	Aldarin teleport
+Supply	Aldarium
+Supply	Amethyst
+Supply	Amethyst arrow
+Supply	Amethyst arrow(p)
+Supply	Amethyst arrow(p+)
+Supply	Amethyst arrow(p++)
+Supply	Amethyst arrowtips
+Supply	Amethyst bolt tips
+Supply	Amethyst broad bolts
+Supply	Amethyst dart
+Supply	Amethyst dart tip
+Supply	Amethyst dart(p)
+Supply	Amethyst dart(p+)
+Supply	Amethyst dart(p++)
+Supply	Amethyst fire arrow
+Supply	Amethyst javelin
+Supply	Amethyst javelin tips
+Supply	Amethyst javelin(p)
+Supply	Amethyst javelin(p+)
+Supply	Amethyst javelin(p++)
+Supply	Amylase crystal
+Supply	Anchovy oil
+Supply	Ancient essence
+Supply	Ancient shard
+Supply	Anima-infused bark
+Supply	Animals' bones
+Supply	Annakarl teleport
+Supply	Antidote+ (unf)
+Supply	Antidote++ (unf)
+Supply	Ape atoll teleport
+Supply	Apple sapling
+Supply	Apple tree seed
+Supply	Apples(5)
+Supply	Araxyte venom sac
+Supply	Arceuus library teleport
+Supply	Arctic pine logs
+Supply	Arctic pyre logs
+Supply	Ardeaglais teleport
+Supply	Ardougne teleport
+Supply	Arrow shaft
+Supply	Ascension bolts
+Supply	Asgarnian seed
+Supply	Ashes
+Supply	Astral rune
+Supply	Asyn remains
+Supply	Atlatl dart
+Supply	Atlatl dart shaft
+Supply	Atlatl dart tips
+Supply	Attas seed
+Supply	Auguste's sapling
+Supply	Avantoe
+Supply	Avantoe potion (unf)
+Supply	Avantoe seed
+Supply	Awakener's orb
+Supply	Babydragon bones
+Supply	Bag of salt
+Supply	Ball of wool
+Supply	Banana sapling
+Supply	Banana tree seed
+Supply	Bananas(5)
+Supply	Barbarian teleport
+Supply	Barbed arrow
+Supply	Barbed bolts
+Supply	Barley seed
+Supply	Barracuda salvage
+Supply	Barrows teleport
+Supply	Basalt
+Supply	Bat bones
+Supply	Battlefront teleport
+Supply	Bearded gorilla bones
+Supply	Beautiful yellow pansy seed
+Supply	Belladonna seed
+Supply	Big bones
+Supply	Bird house
+Supply	Bird nest
+Supply	Bird's egg
+Supply	Black brutal
+Supply	Black chinchompa
+Supply	Black dart
+Supply	Black dart(p)
+Supply	Black dart(p+)
+Supply	Black dart(p++)
+Supply	Black dragon leather
+Supply	Black dragonhide
+Supply	Black knife
+Supply	Black knife(p)
+Supply	Black knife(p+)
+Supply	Black knife(p++)
+Supply	Black nails
+Supply	Blackstone fragment
+Supply	Blasted ore
+Supply	Bleached bones
+Supply	Blessed babydragon bones
+Supply	Blessed babywyrm bones
+Supply	Blessed bat bones
+Supply	Blessed big bones
+Supply	Blessed bone shards
+Supply	Blessed bones
+Supply	Blessed dragon bones
+Supply	Blessed drake bones
+Supply	Blessed fayrg bones
+Supply	Blessed frost dragon bones
+Supply	Blessed hydra bones
+Supply	Blessed lava dragon bones
+Supply	Blessed ourg bones
+Supply	Blessed raurg bones
+Supply	Blessed strykewyrm bones
+Supply	Blessed superior dragon bones
+Supply	Blessed wyrm bones
+Supply	Blessed wyvern bones
+Supply	Blessed zogre bones
+Supply	Blighted ancient ice sack
+Supply	Blighted entangle sack
+Supply	Blighted surge sack
+Supply	Blighted teleport spell sack
+Supply	Blighted vengeance sack
+Supply	Blindweed seed
+Supply	Blisterwood logs
+Supply	Blood essence
+Supply	Blood rune
+Supply	Blood shard
+Supply	Blue dragon leather
+Supply	Blue dragon scale
+Supply	Blue dragonhide
+Supply	Blue dye
+Supply	Blue logs
+Supply	Blurite bolts
+Supply	Blurite bolts (p)
+Supply	Blurite bolts (p+)
+Supply	Blurite bolts (p++)
+Supply	Blurite crossbow (u)
+Supply	Blurite limbs
+Supply	Blurite ore
+Supply	Body rune
+Supply	Bologano seed
+Supply	Bolt rack
+Supply	Bone bolts
+Supply	Bones
+Supply	Bones to bananas
+Supply	Bones to peaches
+Supply	Bow string
+Supply	Bowl of water
+Supply	Brandy
+Supply	Brimhaven teleport
+Supply	Brittle key
+Supply	Broad arrowheads
+Supply	Broad arrows
+Supply	Broad bolts
+Supply	Bronze arrow
+Supply	Bronze arrow(p)
+Supply	Bronze arrow(p+)
+Supply	Bronze arrow(p++)
+Supply	Bronze arrowtips
+Supply	Bronze bar
+Supply	Bronze bolts
+Supply	Bronze bolts (p)
+Supply	Bronze bolts (p+)
+Supply	Bronze bolts (p++)
+Supply	Bronze bolts (unf)
+Supply	Bronze brutal
+Supply	Bronze cannonball
+Supply	Bronze chainshot cannonball
+Supply	Bronze crossbow (u)
+Supply	Bronze dart
+Supply	Bronze dart tip
+Supply	Bronze dart(p)
+Supply	Bronze dart(p+)
+Supply	Bronze dart(p++)
+Supply	Bronze fire arrow
+Supply	Bronze incendiary cannonball
+Supply	Bronze javelin
+Supply	Bronze javelin(p)
+Supply	Bronze javelin(p+)
+Supply	Bronze javelin(p++)
+Supply	Bronze knife
+Supply	Bronze knife(p)
+Supply	Bronze knife(p+)
+Supply	Bronze knife(p++)
+Supply	Bronze limbs
+Supply	Bronze nails
+Supply	Bronze thrownaxe
+Supply	Bronze wire
+Supply	Brown spice (4)
+Supply	Buchu seed
+Supply	Bucket of milk
+Supply	Bucket of sand
+Supply	Bucket of slime
+Supply	Bucket of water
+Supply	Bull bones
+Supply	Burnt bones
+Supply	Burnt jogre bones
+Supply	Burnt meat
+Supply	Burnt page
+Supply	Cabbage seed
+Supply	Cactus seed
+Supply	Cactus spine
+Supply	Cadantine
+Supply	Cadantine blood potion (unf)
+Supply	Cadantine potion (unf)
+Supply	Cadantine seed
+Supply	Cadavaberry seed
+Supply	Calcified moth
+Supply	Calquat sapling
+Supply	Calquat tree seed
+Supply	Camelot teleport
+Supply	Camphor logs
+Supply	Camphor plank
+Supply	Camphor pyre logs
+Supply	Camphor repair kit
+Supply	Camphor sapling
+Supply	Camphor seed
+Supply	Carrallanger teleport
+Supply	Castle wars bolts
+Supply	Catherby teleport
+Supply	Cave goblin wire
+Supply	Cave nightshade
+Supply	Celastrus sapling
+Supply	Celastrus seed
+Supply	Cemetery teleport
+Supply	Ceramic remains
+Supply	Chaos rune
+Supply	Charcoal
+Supply	Chasm teleport scroll
+Supply	Chewed bones
+Supply	Chinchompa
+Supply	Chocolate dust
+Supply	Civitas illa fortis teleport
+Supply	Clay
+Supply	Coal
+Supply	Coconut
+Supply	Coconut milk
+Supply	Coins
+Supply	Compost
+Supply	Consecration seed
+Supply	Cooking apple
+Supply	Copper ore
+Supply	Corrupted ore
+Supply	Cosmic rune
+Supply	Cotton seed
+Supply	Cotton yarn
+Supply	Cowhide
+Supply	Crab paste
+Supply	Crossbow string
+Supply	Crushed nest
+Supply	Crushed superior dragon bones
+Supply	Crystal dust
+Supply	Crystal ore
+Supply	Crystal sapling
+Supply	Crystal shard
+Supply	Cup of hot water
+Supply	Cupronickel bar
+Supply	Curry leaf
+Supply	Curry sapling
+Supply	Curry tree seed
+Supply	Daeyalt essence
+Supply	Daeyalt ore
+Supply	Dagannoth bones
+Supply	Dareeyak teleport
+Supply	Dark fishing bait
+Supply	Dark totem
+Supply	Death rune
+Supply	Delphinium seed
+Supply	Demon tear
+Supply	Demonic tallow
+Supply	Diamond
+Supply	Diamond ascension bolts
+Supply	Diamond ascension bolts (e)
+Supply	Diamond bolt tips
+Supply	Diamond bolts
+Supply	Diamond bolts (e)
+Supply	Diamond dragon bolts
+Supply	Diamond dragon bolts (e)
+Supply	Digsite teleport
+Supply	Dirty blast
+Supply	Dorgesh-kaan sphere
+Supply	Dragon arrow
+Supply	Dragon arrow(p)
+Supply	Dragon arrow(p+)
+Supply	Dragon arrow(p++)
+Supply	Dragon arrowtips
+Supply	Dragon bolts
+Supply	Dragon bolts (p)
+Supply	Dragon bolts (p+)
+Supply	Dragon bolts (p++)
+Supply	Dragon bolts (unf)
+Supply	Dragon bones
+Supply	Dragon cannonball
+Supply	Dragon chainshot cannonball
+Supply	Dragon crossbow (u)
+Supply	Dragon dart
+Supply	Dragon dart tip
+Supply	Dragon dart(p)
+Supply	Dragon dart(p+)
+Supply	Dragon dart(p++)
+Supply	Dragon fire arrow
+Supply	Dragon incendiary cannonball
+Supply	Dragon javelin
+Supply	Dragon javelin tips
+Supply	Dragon javelin(p)
+Supply	Dragon javelin(p+)
+Supply	Dragon javelin(p++)
+Supply	Dragon knife
+Supply	Dragon knife(p)
+Supply	Dragon knife(p+)
+Supply	Dragon knife(p++)
+Supply	Dragon limbs
+Supply	Dragon nails
+Supply	Dragon scale dust
+Supply	Dragon thrownaxe
+Supply	Dragonfruit
+Supply	Dragonfruit sapling
+Supply	Dragonfruit tree seed
+Supply	Dragonstone
+Supply	Dragonstone bolt tips
+Supply	Dragonstone bolts
+Supply	Dragonstone bolts (e)
+Supply	Dragonstone dragon bolts
+Supply	Dragonstone dragon bolts (e)
+Supply	Drake bones
+Supply	Draynor manor teleport
+Supply	Drift net
+Supply	Dust rune
+Supply	Dwarf weed
+Supply	Dwarf weed potion (unf)
+Supply	Dwarf weed seed
+Supply	Dwellberries
+Supply	Dwellberry seed
+Supply	Dynamite
+Supply	Earth orb
+Supply	Earth rune
+Supply	Ecto-token
+Supply	Ecumenical key
+Supply	Efh salt
+Supply	Egg
+Supply	Eldritch ashes
+Supply	Elemental ore
+Supply	Elkhorn coral
+Supply	Elkhorn potion (unf)
+Supply	Emerald
+Supply	Emerald bolt tips
+Supply	Emerald bolts
+Supply	Emerald bolts (e)
+Supply	Emerald dragon bolts
+Supply	Emerald dragon bolts (e)
+Supply	Empty light orb
+Supply	Enriched snapdragon seed
+Supply	Ent branch
+Supply	Ent seed
+Supply	Equa leaves
+Supply	Eye of newt
+Supply	Falador teleport
+Supply	Fayrg bones
+Supply	Feather
+Supply	Feldip hills teleport
+Supply	Fenkenstrain's castle teleport
+Supply	Field arrow
+Supply	Fiendish ashes
+Supply	Fine fish offcuts
+Supply	Fire orb
+Supply	Fire rune
+Supply	Fish offcuts
+Supply	Fishing bait
+Supply	Fishing explosive
+Supply	Fishing guild teleport
+Supply	Fishy salvage
+Supply	Fiyr remains
+Supply	Flax
+Supply	Flax seed
+Supply	Fremennik salvage
+Supply	Frost dragon bones
+Supply	Fruit blast
+Supply	Fungicide
+Supply	Garlic
+Supply	Ghorrock teleport
+Supply	Giant bones
+Supply	Giant key
+Supply	Giant seaweed
+Supply	Gin
+Supply	Goat horn
+Supply	Goat horn dust
+Supply	Gold bar
+Supply	Gold key black
+Supply	Gold key brown
+Supply	Gold key crimson
+Supply	Gold key purple
+Supply	Gold key red
+Supply	Gold leaf
+Supply	Gold ore
+Supply	Golovanova fruit top
+Supply	Golovanova seed
+Supply	Golpar seed
+Supply	Gorgeous orange lily seed
+Supply	Gorilla bones
+Supply	Grain
+Supply	Granite cannonball
+Supply	Granite dust
+Supply	Grape seed
+Supply	Grapes
+Supply	Green dragon leather
+Supply	Green dragonhide
+Supply	Green logs
+Supply	Grimy avantoe
+Supply	Grimy cadantine
+Supply	Grimy dwarf weed
+Supply	Grimy guam leaf
+Supply	Grimy harralander
+Supply	Grimy huasca
+Supply	Grimy irit leaf
+Supply	Grimy kwuarm
+Supply	Grimy lantadyme
+Supply	Grimy marrentill
+Supply	Grimy ranarr weed
+Supply	Grimy snapdragon
+Supply	Grimy tarromin
+Supply	Grimy toadflax
+Supply	Grimy torstol
+Supply	Ground ashes
+Supply	Ground bat bones
+Supply	Ground tooth
+Supply	Guam leaf
+Supply	Guam potion (unf)
+Supply	Guam seed
+Supply	Guam tar
+Supply	Guthixian temple teleport
+Supply	Haddock eye
+Supply	Haemostatic poultice
+Supply	Hallowed crystal shard
+Supply	Hammerstone seed
+Supply	Hard leather
+Supply	Harmony island teleport
+Supply	Harralander
+Supply	Harralander potion (unf)
+Supply	Harralander seed
+Supply	Harralander tar
+Supply	Headless arrow
+Supply	Hemp seed
+Supply	Hespori seed
+Supply	Holy water
+Supply	Hosidius teleport
+Supply	Huasca
+Supply	Huasca potion (unf)
+Supply	Huasca seed
+Supply	Human bones
+Supply	Hydra bones
+Supply	Iasor seed
+Supply	Iban's ashes
+Supply	Ice arrows
+Supply	Ice cooler
+Supply	Ice plateau teleport
+Supply	Icy basalt
+Supply	Imp repellent
+Supply	Infernal ashes
+Supply	Iorwerth camp teleport
+Supply	Irit leaf
+Supply	Irit potion (unf)
+Supply	Irit seed
+Supply	Irit tar
+Supply	Iron arrow
+Supply	Iron arrow(p)
+Supply	Iron arrow(p+)
+Supply	Iron arrow(p++)
+Supply	Iron arrowtips
+Supply	Iron bar
+Supply	Iron bolts
+Supply	Iron bolts (p)
+Supply	Iron bolts (p+)
+Supply	Iron bolts (p++)
+Supply	Iron bolts (unf)
+Supply	Iron brutal
+Supply	Iron cannonball
+Supply	Iron chainshot cannonball
+Supply	Iron crossbow (u)
+Supply	Iron dart
+Supply	Iron dart (p)
+Supply	Iron dart tip
+Supply	Iron dart(p+)
+Supply	Iron dart(p++)
+Supply	Iron fire arrow
+Supply	Iron incendiary cannonball
+Supply	Iron javelin
+Supply	Iron javelin(p)
+Supply	Iron javelin(p+)
+Supply	Iron javelin(p++)
+Supply	Iron knife
+Supply	Iron knife(p)
+Supply	Iron knife(p+)
+Supply	Iron knife(p++)
+Supply	Iron limbs
+Supply	Iron nails
+Supply	Iron ore
+Supply	Iron thrownaxe
+Supply	Ironwood logs
+Supply	Ironwood plank
+Supply	Ironwood pyre logs
+Supply	Ironwood repair kit
+Supply	Ironwood sapling
+Supply	Ironwood seed
+Supply	Jade
+Supply	Jade bolt tips
+Supply	Jade bolts
+Supply	Jade bolts (e)
+Supply	Jade dragon bolts
+Supply	Jade dragon bolts (e)
+Supply	Jangerberries
+Supply	Jangerberry seed
+Supply	Jatoba logs
+Supply	Javelin shaft
+Supply	Jogre bones
+Supply	Jug of blessed sunfire wine
+Supply	Jug of blessed wine
+Supply	Jug of water
+Supply	Juniper logs
+Supply	Jute seed
+Supply	Kebbit bolts
+Supply	Kebbit spike
+Supply	Kebbit teeth
+Supply	Kebbit teeth dust
+Supply	Kelda seed
+Supply	Key master teleport
+Supply	Kharyrll teleport
+Supply	Khazard teleport
+Supply	Kourend castle teleport
+Supply	Krandorian seed
+Supply	Kronos seed
+Supply	Kwuarm
+Supply	Kwuarm potion (unf)
+Supply	Kwuarm seed
+Supply	Lantadyme
+Supply	Lantadyme potion (unf)
+Supply	Lantadyme seed
+Supply	Large salvage
+Supply	Large zombie monkey bones
+Supply	Lassar teleport
+Supply	Lava dragon bones
+Supply	Lava rune
+Supply	Lava scale shard
+Supply	Law rune
+Supply	Lead ore
+Supply	Leather
+Supply	Legendary red rose seed
+Supply	Lemon
+Supply	Lily of the Sands
+Supply	Lime
+Supply	Limestone
+Supply	Limestone brick
+Supply	Limpwurt root
+Supply	Limpwurt seed
+Supply	Lizardman fang
+Supply	Loar remains
+Supply	Logavano seed
+Supply	Logs
+Supply	Long kebbit bolts
+Supply	Long kebbit spike
+Supply	Longbow (u)
+Supply	Lovakite ore
+Supply	Lumberyard teleport
+Supply	Lumbridge teleport
+Supply	Lunar bar
+Supply	Lunar isle teleport
+Supply	Lunar ore
+Supply	Lye paste
+Supply	Magic bird house
+Supply	Magic logs
+Supply	Magic longbow (u)
+Supply	Magic pyre logs
+Supply	Magic roots
+Supply	Magic sapling
+Supply	Magic seed
+Supply	Magic shortbow (u)
+Supply	Magic stock
+Supply	Mahogany bird house
+Supply	Mahogany logs
+Supply	Mahogany plank
+Supply	Mahogany pyre logs
+Supply	Mahogany repair kit
+Supply	Mahogany sapling
+Supply	Mahogany seed
+Supply	Mahogany stock
+Supply	Malicious ashes
+Supply	Mallignum root plank
+Supply	Mangled bones
+Supply	Maple bird house
+Supply	Maple logs
+Supply	Maple longbow (u)
+Supply	Maple pyre logs
+Supply	Maple sapling
+Supply	Maple seed
+Supply	Maple shortbow (u)
+Supply	Maple stock
+Supply	Marigold seed
+Supply	Marigolds
+Supply	Marinated j' bones
+Supply	Marlin scales
+Supply	Marrentill
+Supply	Marrentill potion (unf)
+Supply	Marrentill seed
+Supply	Marrentill tar
+Supply	Martial salvage
+Supply	Medium ninja monkey bones
+Supply	Mind altar teleport
+Supply	Mind rune
+Supply	Mist rune
+Supply	Mithril arrow
+Supply	Mithril arrow(p)
+Supply	Mithril arrow(p+)
+Supply	Mithril arrow(p++)
+Supply	Mithril arrowtips
+Supply	Mithril bar
+Supply	Mithril bolts
+Supply	Mithril bolts (p)
+Supply	Mithril bolts (p+)
+Supply	Mithril bolts (p++)
+Supply	Mithril bolts (unf)
+Supply	Mithril brutal
+Supply	Mithril cannonball
+Supply	Mithril chainshot cannonball
+Supply	Mithril crossbow (u)
+Supply	Mithril dart
+Supply	Mithril dart tip
+Supply	Mithril dart(p)
+Supply	Mithril dart(p+)
+Supply	Mithril dart(p++)
+Supply	Mithril fire arrow
+Supply	Mithril incendiary cannonball
+Supply	Mithril javelin
+Supply	Mithril javelin(p)
+Supply	Mithril javelin(p+)
+Supply	Mithril javelin(p++)
+Supply	Mithril knife
+Supply	Mithril knife(p)
+Supply	Mithril knife(p+)
+Supply	Mithril knife(p++)
+Supply	Mithril limbs
+Supply	Mithril nails
+Supply	Mithril ore
+Supply	Mithril thrownaxe
+Supply	Mokhaiotl waystone
+Supply	Molch pearl
+Supply	Molten glass
+Supply	Monkey bar
+Supply	Monkey bones
+Supply	Monkey nuts
+Supply	Moonclan teleport
+Supply	Moonlight antelope antler
+Supply	Moonlight antler bolts
+Supply	Mort myre fungus
+Supply	Mort'ton teleport
+Supply	Mos le'harmless teleport
+Supply	Mossy key
+Supply	Mox paste
+Supply	Mud pie
+Supply	Mud rune
+Supply	Mushroom spore
+Supply	Nail beast nails
+Supply	Nardah teleport
+Supply	Nasturtium seed
+Supply	Nasturtiums
+Supply	Nature rune
+Supply	Nickel ore
+Supply	Nightshade
+Supply	Nihil dust
+Supply	Noxifer seed
+Supply	Numulite
+Supply	Oak bird house
+Supply	Oak logs
+Supply	Oak longbow (u)
+Supply	Oak plank
+Supply	Oak pyre logs
+Supply	Oak repair kit
+Supply	Oak sapling
+Supply	Oak shortbow (u)
+Supply	Oak stock
+Supply	Odd bird seed
+Supply	Ogre arrow
+Supply	Olive oil(1)
+Supply	Olive oil(2)
+Supply	Olive oil(3)
+Supply	Olive oil(4)
+Supply	Onion seed
+Supply	Onyx
+Supply	Onyx ascension bolts
+Supply	Onyx ascension bolts (e)
+Supply	Onyx bolt tips
+Supply	Onyx bolts
+Supply	Onyx bolts (e)
+Supply	Onyx dragon bolts
+Supply	Onyx dragon bolts (e)
+Supply	Opal
+Supply	Opal bolt tips
+Supply	Opal bolts
+Supply	Opal bolts (e)
+Supply	Opal dragon bolts
+Supply	Opal dragon bolts (e)
+Supply	Opulent salvage
+Supply	Orange
+Supply	Orange dye
+Supply	Orange sapling
+Supply	Orange spice (4)
+Supply	Orange tree seed
+Supply	Oranges(5)
+Supply	Orchid seed
+Supply	Ourania teleport
+Supply	Ourg bones
+Supply	Oyster pearl
+Supply	Oyster pearls
+Supply	Paddewwa teleport
+Supply	Palm sapling
+Supply	Palm tree seed
+Supply	Papaya sapling
+Supply	Papaya tree seed
+Supply	Pastry dough
+Supply	Pasty jogre bones
+Supply	Pat of butter
+Supply	Pearl bolt tips
+Supply	Pearl bolts
+Supply	Pearl bolts (e)
+Supply	Pearl dragon bolts
+Supply	Pearl dragon bolts (e)
+Supply	Pest control teleport
+Supply	Phrin remains
+Supply	Pie shell
+Supply	Pillar coral
+Supply	Pillar potion (unf)
+Supply	Pineapple
+Supply	Pineapple sapling
+Supply	Pineapple seed
+Supply	Pink rose seed
+Supply	Piscatoris teleport
+Supply	Pizza base
+Supply	Plank
+Supply	Plant cure
+Supply	Plundered salvage
+Supply	Poison ivy berries
+Supply	Poison ivy seed
+Supply	Polished buttons
+Supply	Pollnivneach teleport
+Supply	Pot of flour
+Supply	Potato
+Supply	Potato cactus
+Supply	Potato cactus seed
+Supply	Potato seed
+Supply	Prifddinas teleport
+Supply	Pure essence
+Supply	Purple logs
+Supply	Purple sweets
+Supply	Pyre logs
+Supply	Quality violet tulip seed
+Supply	Rainbow crab paste
+Supply	Ranarr potion (unf)
+Supply	Ranarr seed
+Supply	Ranarr weed
+Supply	Rat's tail
+Supply	Raurg bones
+Supply	Raw anglerfish
+Supply	Raw bear meat
+Supply	Raw beef
+Supply	Raw chicken
+Supply	Raw chompy
+Supply	Raw cod
+Supply	Raw dark crab
+Supply	Raw dashing kebbit
+Supply	Raw graahk
+Supply	Raw karambwan
+Supply	Raw karambwanji
+Supply	Raw kyatt
+Supply	Raw larupia
+Supply	Raw manta ray
+Supply	Raw monkfish
+Supply	Raw moonlight antelope
+Supply	Raw pyre fox
+Supply	Raw rabbit
+Supply	Raw rat meat
+Supply	Raw sea turtle
+Supply	Raw shark
+Supply	Raw sunlight antelope
+Supply	Raw wild kebbit
+Supply	Red banana
+Supply	Red chinchompa
+Supply	Red dragon leather
+Supply	Red dragonhide
+Supply	Red logs
+Supply	Red rose seed
+Supply	Red spice (4)
+Supply	Red spiders' eggs
+Supply	Red topaz
+Supply	Redberries
+Supply	Redberry seed
+Supply	Redwood bird house
+Supply	Redwood logs
+Supply	Redwood pyre logs
+Supply	Redwood sapling
+Supply	Redwood tree seed
+Supply	Rellekka teleport
+Supply	Repair kit
+Supply	Repair plank
+Supply	Revenant cave teleport
+Supply	Revenant ether
+Supply	Rimmington teleport
+Supply	Riyl remains
+Supply	Rosemary
+Supply	Rosemary seed
+Supply	Rosewood logs
+Supply	Rosewood plank
+Supply	Rosewood pyre logs
+Supply	Rosewood repair kit
+Supply	Rosewood sapling
+Supply	Rosewood seed
+Supply	Rotten tomato
+Supply	Ruby
+Supply	Ruby bolt tips
+Supply	Ruby bolts
+Supply	Ruby bolts (e)
+Supply	Ruby dragon bolts
+Supply	Ruby dragon bolts (e)
+Supply	Rune arrow
+Supply	Rune arrow(p)
+Supply	Rune arrow(p+)
+Supply	Rune arrow(p++)
+Supply	Rune arrowtips
+Supply	Rune brutal
+Supply	Rune cannonball
+Supply	Rune chainshot cannonball
+Supply	Rune dart
+Supply	Rune dart tip
+Supply	Rune dart(p)
+Supply	Rune dart(p+)
+Supply	Rune dart(p++)
+Supply	Rune essence
+Supply	Rune fire arrow
+Supply	Rune incendiary cannonball
+Supply	Rune javelin
+Supply	Rune javelin tips
+Supply	Rune javelin(p)
+Supply	Rune javelin(p+)
+Supply	Rune javelin(p++)
+Supply	Rune knife
+Supply	Rune knife(p)
+Supply	Rune knife(p+)
+Supply	Rune knife(p++)
+Supply	Rune nails
+Supply	Rune thrownaxe
+Supply	Runite bar
+Supply	Runite bolts
+Supply	Runite bolts (p)
+Supply	Runite bolts (p+)
+Supply	Runite bolts (p++)
+Supply	Runite bolts (unf)
+Supply	Runite crossbow (u)
+Supply	Runite limbs
+Supply	Runite ore
+Supply	Sacred oil(1)
+Supply	Sacred oil(2)
+Supply	Sacred oil(3)
+Supply	Sacred oil(4)
+Supply	Salve graveyard teleport
+Supply	Sandworms
+Supply	Sap-treated logs
+Supply	Sap-treated magic logs
+Supply	Sap-treated maple logs
+Supply	Sap-treated oak logs
+Supply	Sap-treated redwood logs
+Supply	Sap-treated willow logs
+Supply	Sap-treated yew logs
+Supply	Sapphire
+Supply	Sapphire bolt tips
+Supply	Sapphire bolts
+Supply	Sapphire bolts (e)
+Supply	Sapphire dragon bolts
+Supply	Sapphire dragon bolts (e)
+Supply	Scaperune teleport
+Supply	Scrapey tree logs
+Supply	Searing page
+Supply	Seaweed
+Supply	Seaweed spore
+Supply	Seeking adamant arrow
+Supply	Seeking amethyst arrow
+Supply	Seeking broad arrows
+Supply	Seeking bronze arrow
+Supply	Seeking dragon arrow
+Supply	Seeking iron arrow
+Supply	Seeking mithril arrow
+Supply	Seeking rune arrow
+Supply	Seeking steel arrow
+Supply	Senntisten teleport
+Supply	Shaikahan bones
+Supply	Shantay pass
+Supply	Shortbow (u)
+Supply	Silver bar
+Supply	Silver bolts
+Supply	Silver bolts (p)
+Supply	Silver bolts (p+)
+Supply	Silver bolts (p++)
+Supply	Silver dust
+Supply	Silver ore
+Supply	Small ninja monkey bones
+Supply	Small salvage
+Supply	Small zombie monkey bones
+Supply	Smoke rune
+Supply	Snake corpse
+Supply	Snake hide
+Supply	Snake weed
+Supply	Snakeskin
+Supply	Snapdragon
+Supply	Snapdragon potion (unf)
+Supply	Snapdragon seed
+Supply	Snape grass
+Supply	Snape grass seed
+Supply	Snowdrop seed
+Supply	Soaked page
+Supply	Soda ash
+Supply	Soft clay
+Supply	Soiled page
+Supply	Soul rune
+Supply	Spice
+Supply	Spider cave teleport
+Supply	Spirit flakes
+Supply	Spirit sapling
+Supply	Spirit seed
+Supply	Split log
+Supply	Squid paste
+Supply	Stardust
+Supply	Steam rune
+Supply	Steel arrow
+Supply	Steel arrow(p)
+Supply	Steel arrow(p+)
+Supply	Steel arrow(p++)
+Supply	Steel arrowtips
+Supply	Steel bar
+Supply	Steel bolts
+Supply	Steel bolts (p)
+Supply	Steel bolts (p+)
+Supply	Steel bolts (p++)
+Supply	Steel bolts (unf)
+Supply	Steel brutal
+Supply	Steel cannonball
+Supply	Steel chainshot cannonball
+Supply	Steel crossbow (u)
+Supply	Steel dart
+Supply	Steel dart tip
+Supply	Steel dart(p)
+Supply	Steel dart(p+)
+Supply	Steel dart(p++)
+Supply	Steel fire arrow
+Supply	Steel incendiary cannonball
+Supply	Steel javelin
+Supply	Steel javelin(p)
+Supply	Steel javelin(p+)
+Supply	Steel javelin(p++)
+Supply	Steel knife
+Supply	Steel knife(p)
+Supply	Steel knife(p+)
+Supply	Steel knife(p++)
+Supply	Steel limbs
+Supply	Steel nails
+Supply	Steel thrownaxe
+Supply	Stony basalt
+Supply	Strawberries(5)
+Supply	Strawberry seed
+Supply	Stripy feather
+Supply	Strykewyrm bones
+Supply	Sulliuscep cap
+Supply	Sun-kissed bones
+Supply	Sunfire rune
+Supply	Sunfire splinters
+Supply	Sunlight antelope antler
+Supply	Sunlight antler bolts
+Supply	Supercompost
+Supply	Superior dragon bones
+Supply	Suqah hide
+Supply	Suqah tooth
+Supply	Swamp paste
+Supply	Swamp tar
+Supply	Sweetcorn
+Supply	Sweetcorn seed
+Supply	Tai bwo wannai teleport
+Supply	Target teleport
+Supply	Tarromin
+Supply	Tarromin potion (unf)
+Supply	Tarromin seed
+Supply	Tarromin tar
+Supply	Taverley teleport
+Supply	Tchiki monkey nuts
+Supply	Te salt
+Supply	Teak bird house
+Supply	Teak logs
+Supply	Teak plank
+Supply	Teak pyre logs
+Supply	Teak repair kit
+Supply	Teak sapling
+Supply	Teak seed
+Supply	Teak stock
+Supply	Teleport to boat
+Supply	Teleport to house
+Supply	Tenacious indigo iris seed
+Supply	Termites
+Supply	Thread
+Supply	Timber beam
+Supply	Tin ore
+Supply	Toad's legs
+Supply	Toadflax
+Supply	Toadflax potion (unf)
+Supply	Toadflax seed
+Supply	Tokkul
+Supply	Toktz-xil-ul
+Supply	Tomato seed
+Supply	Tomatoes(5)
+Supply	Topaz bolt tips
+Supply	Topaz bolts
+Supply	Topaz bolts (e)
+Supply	Topaz dragon bolts
+Supply	Topaz dragon bolts (e)
+Supply	Torstol
+Supply	Torstol potion (unf)
+Supply	Torstol seed
+Supply	Trollheim teleport
+Supply	Tuna and corn
+Supply	Ultracompost
+Supply	Umbral coral
+Supply	Umbral potion (unf)
+Supply	Uncooked stew
+Supply	Uncut diamond
+Supply	Uncut dragonstone
+Supply	Uncut emerald
+Supply	Uncut jade
+Supply	Uncut onyx
+Supply	Uncut opal
+Supply	Uncut red topaz
+Supply	Uncut ruby
+Supply	Uncut sapphire
+Supply	Uncut zenyte
+Supply	Unfinished broad bolts
+Supply	Unicorn horn
+Supply	Unicorn horn dust
+Supply	Unpowered orb
+Supply	Urium remains
+Supply	Urt salt
+Supply	Vampyre dust
+Supply	Varrock teleport
+Supply	Vial
+Supply	Vial of blood
+Supply	Vial of water
+Supply	Vile ashes
+Supply	Vine seed
+Supply	Vodka
+Supply	Volcanic ash
+Supply	Volcanic mine teleport
+Supply	Watchtower teleport
+Supply	Water orb
+Supply	Water rune
+Supply	Waterbirth teleport
+Supply	Watermelon
+Supply	Watermelon seed
+Supply	Waterskin(1)
+Supply	Waterskin(2)
+Supply	Waterskin(3)
+Supply	Waterskin(4)
+Supply	Watson teleport
+Supply	Waxwood plank
+Supply	Weapon poison+ (unf)
+Supply	Weapon poison++ (unf)
+Supply	Weathered rosewood plank
+Supply	West ardougne teleport
+Supply	Whisky
+Supply	White berries
+Supply	White lily seed
+Supply	White logs
+Supply	White pearl seed
+Supply	White rose seed
+Supply	White tree sapling
+Supply	Whiteberry seed
+Supply	Wildblood seed
+Supply	Wilderness crabs teleport
+Supply	Willow bird house
+Supply	Willow logs
+Supply	Willow longbow (u)
+Supply	Willow pyre logs
+Supply	Willow sapling
+Supply	Willow seed
+Supply	Willow shortbow (u)
+Supply	Willow stock
+Supply	Windswept logs
+Supply	Wine of Zamorak
+Supply	Woad seed
+Supply	Wolf bones
+Supply	Wooden stock
+Supply	Wrath rune
+Supply	Wyrm bones
+Supply	Wyrmling bones
+Supply	Wyvern bones
+Supply	Yanille teleport
+Supply	Yanillian hops
+Supply	Yanillian seed
+Supply	Yellow dye
+Supply	Yellow fin
+Supply	Yellow spice (4)
+Supply	Yew bird house
+Supply	Yew logs
+Supply	Yew longbow (u)
+Supply	Yew pyre logs
+Supply	Yew roots
+Supply	Yew sapling
+Supply	Yew seed
+Supply	Yew shortbow (u)
+Supply	Yew stock
+Supply	Zenyte
+Supply	Zogre bones
+Supply	Zul-andra teleport
+Supply	Zulrah's scales
+Check	Abyssal tentacle	Remaining uses and spare items
+Check	Accursed sceptre	Revenant ether
+Check	Accursed sceptre (a)	Revenant ether
+Check	Accursed sceptre (au)	Revenant ether
+Check	Accursed sceptre (u)	Revenant ether
+Check	Alchemist's amulet	Amulets of chemistry
+Check	Amulet of blood fury	Blood shards
+Check	Amulet of bounty	Remaining uses and spare items
+Check	Amulet of chemistry	Remaining uses and spare items
+Check	Amulet of glory(1)	Teleport charges shown per item in its name
+Check	Amulet of glory(2)	Teleport charges shown per item in its name
+Check	Amulet of glory(3)	Teleport charges shown per item in its name
+Check	Amulet of glory(4)	Teleport charges shown per item in its name
+Check	Amulet of glory(5)	Teleport charges shown per item in its name
+Check	Amulet of glory(6)	Teleport charges shown per item in its name
+Check	Archivist's folio	Remaining charges
+Check	Arclight	Ancient shards
+Check	Ash sanctifier	Death runes
+Check	Basic quetzal whistle	Hunter meat or quetzal feed at the guild
+Check	Binding necklace	Remaining uses and spare items
+Check	Blade of Saeldor	Crystal shards
+Check	Blade of Saeldor (inactive)	Crystal shards
+Check	Blazing blowpipe	Zulrah's scales and unpoisoned darts
+Check	Blazing blowpipe (empty)	Zulrah's scales and unpoisoned darts
+Check	Bone staff	Chaos runes
+Check	Bonecrusher	Ecto-tokens
+Check	Bonecrusher necklace	Ecto-tokens
+Check	Bow of Faerdhinen	Crystal shards
+Check	Bow of Faerdhinen (inactive)	Crystal shards
+Check	Bracelet of clay	Remaining uses and spare items
+Check	Bracelet of ethereum	Revenant ether
+Check	Bracelet of ethereum (uncharged)	Revenant ether
+Check	Bracelet of slaughter	Remaining uses and spare items
+Check	Bryophyta's staff	Remaining charges
+Check	Bryophyta's staff (uncharged)	Remaining charges
+Check	Burning amulet(1)	Teleport charges shown per item in its name
+Check	Burning amulet(2)	Teleport charges shown per item in its name
+Check	Burning amulet(3)	Teleport charges shown per item in its name
+Check	Burning amulet(4)	Teleport charges shown per item in its name
+Check	Burning amulet(5)	Teleport charges shown per item in its name
+Check	Camphor blowpipe	Loaded darts
+Check	Camphor blowpipe (empty)	Loaded darts
+Check	Camulet	Remaining charges
+Check	Celestial ring	Remaining charges
+Check	Celestial signet	Remaining charges
+Check	Chronicle	Teleport cards
+Check	Combat bracelet(1)	Teleport charges shown per item in its name
+Check	Combat bracelet(2)	Teleport charges shown per item in its name
+Check	Combat bracelet(3)	Teleport charges shown per item in its name
+Check	Combat bracelet(4)	Teleport charges shown per item in its name
+Check	Combat bracelet(5)	Teleport charges shown per item in its name
+Check	Combat bracelet(6)	Teleport charges shown per item in its name
+Check	Corrupted Scythe of Vitur	Blood runes and vials of blood at a Vyre well
+Check	Corrupted Scythe of Vitur (uncharged)	Blood runes and vials of blood at a Vyre well
+Check	Corrupted tumeken's shadow	Soul and chaos runes
+Check	Corrupted tumeken's shadow (uncharged)	Soul and chaos runes
+Check	Cowbell amulet	Remaining charges
+Check	Craw's bow	Revenant ether
+Check	Craw's bow (u)	Revenant ether
+Check	Crystal axe	Crystal shards
+Check	Crystal axe (inactive)	Crystal shards
+Check	Crystal body	Crystal shards
+Check	Crystal body (inactive)	Crystal shards
+Check	Crystal bow	Crystal shards
+Check	Crystal bow (inactive)	Crystal shards
+Check	Crystal halberd	Crystal shards
+Check	Crystal halberd (inactive)	Crystal shards
+Check	Crystal harpoon	Crystal shards
+Check	Crystal harpoon (inactive)	Crystal shards
+Check	Crystal helm	Crystal shards
+Check	Crystal helm (inactive)	Crystal shards
+Check	Crystal legs	Crystal shards
+Check	Crystal legs (inactive)	Crystal shards
+Check	Crystal pickaxe	Crystal shards
+Check	Crystal pickaxe (inactive)	Crystal shards
+Check	Crystal shield	Crystal shards
+Check	Crystal shield (inactive)	Crystal shards
+Check	Digsite pendant (1)	Teleport charges shown per item in its name
+Check	Digsite pendant (2)	Teleport charges shown per item in its name
+Check	Digsite pendant (3)	Teleport charges shown per item in its name
+Check	Digsite pendant (4)	Teleport charges shown per item in its name
+Check	Digsite pendant (5)	Teleport charges shown per item in its name
+Check	Dizana's max cape	Sunfire splinters
+Check	Dizana's quiver	Sunfire splinters
+Check	Dizana's quiver (l)	Sunfire splinters
+Check	Dizana's quiver (l) (uncharged)	Sunfire splinters
+Check	Dizana's quiver (uncharged)	Sunfire splinters
+Check	Dodgy necklace	Remaining uses and spare items
+Check	Echo boots	Remaining charges
+Check	Echo venator bow	Ancient essence
+Check	Echo venator bow (uncharged)	Ancient essence
+Check	Enhanced quetzal whistle	Hunter meat or quetzal feed at the guild
+Check	Expeditious bracelet	Remaining uses and spare items
+Check	Eye of Ayak	Demon tears or chaos and death runes
+Check	Eye of Ayak (uncharged)	Demon tears or chaos and death runes
+Check	Games necklace(1)	Teleport charges shown per item in its name
+Check	Games necklace(2)	Teleport charges shown per item in its name
+Check	Games necklace(3)	Teleport charges shown per item in its name
+Check	Games necklace(4)	Teleport charges shown per item in its name
+Check	Games necklace(5)	Teleport charges shown per item in its name
+Check	Games necklace(6)	Teleport charges shown per item in its name
+Check	Games necklace(7)	Teleport charges shown per item in its name
+Check	Games necklace(8)	Teleport charges shown per item in its name
+Check	Giantsoul amulet	Remaining charges
+Check	Holy sanguinesti staff	Blood runes
+Check	Holy sanguinesti staff (uncharged)	Blood runes
+Check	Holy Scythe of Vitur	Blood runes and vials of blood at a Vyre well
+Check	Holy Scythe of Vitur (uncharged)	Blood runes and vials of blood at a Vyre well
+Check	Iban's staff	Remaining charges
+Check	Iban's staff (u)	Remaining charges
+Check	Ironwood blowpipe	Loaded darts
+Check	Ironwood blowpipe (empty)	Loaded darts
+Check	Kharedst's memoirs	Remaining charges
+Check	Magma helm	Zulrah's scales
+Check	Magma helm (uncharged)	Zulrah's scales
+Check	Necklace of passage(1)	Teleport charges shown per item in its name
+Check	Necklace of passage(2)	Teleport charges shown per item in its name
+Check	Necklace of passage(3)	Teleport charges shown per item in its name
+Check	Necklace of passage(4)	Teleport charges shown per item in its name
+Check	Necklace of passage(5)	Teleport charges shown per item in its name
+Check	Obligator	Remaining charges
+Check	Pendant of Ates	Remaining charges
+Check	Perfected quetzal whistle	Hunter meat or quetzal feed at the guild
+Check	Pharaoh's sceptre	Remaining charges
+Check	Pharaoh's sceptre (uncharged)	Remaining charges
+Check	Ring of dueling(1)	Teleport charges shown per item in its name
+Check	Ring of dueling(2)	Teleport charges shown per item in its name
+Check	Ring of dueling(3)	Teleport charges shown per item in its name
+Check	Ring of dueling(4)	Teleport charges shown per item in its name
+Check	Ring of dueling(5)	Teleport charges shown per item in its name
+Check	Ring of dueling(6)	Teleport charges shown per item in its name
+Check	Ring of dueling(7)	Teleport charges shown per item in its name
+Check	Ring of dueling(8)	Teleport charges shown per item in its name
+Check	Ring of endurance	Stamina potion doses
+Check	Ring of endurance (uncharged)	Stamina potion doses
+Check	Ring of forging	Remaining uses and spare items
+Check	Ring of recoil	Remaining uses and spare items
+Check	Ring of returning(1)	Teleport charges shown per item in its name
+Check	Ring of returning(2)	Teleport charges shown per item in its name
+Check	Ring of returning(3)	Teleport charges shown per item in its name
+Check	Ring of returning(4)	Teleport charges shown per item in its name
+Check	Ring of returning(5)	Teleport charges shown per item in its name
+Check	Ring of shadows	Blood, soul, death and law runes
+Check	Ring of shadows (uncharged)	Blood, soul, death and law runes
+Check	Ring of suffering (r)	Rings of recoil
+Check	Ring of suffering (ri)	Rings of recoil
+Check	Ring of the elements	Law, air, water, earth and fire runes
+Check	Ring of wealth (1)	Teleport charges shown per item in its name
+Check	Ring of wealth (2)	Teleport charges shown per item in its name
+Check	Ring of wealth (3)	Teleport charges shown per item in its name
+Check	Ring of wealth (4)	Teleport charges shown per item in its name
+Check	Ring of wealth (5)	Teleport charges shown per item in its name
+Check	Rosewood blowpipe	Loaded darts
+Check	Rosewood blowpipe (empty)	Loaded darts
+Check	Sailors' amulet	Remaining charges
+Check	Sanguine Scythe of Vitur	Blood runes and vials of blood at a Vyre well
+Check	Sanguine Scythe of Vitur (uncharged)	Blood runes and vials of blood at a Vyre well
+Check	Sanguinesti staff	Blood runes
+Check	Sanguinesti staff (uncharged)	Blood runes
+Check	Scythe of Vitur	Blood runes and vials of blood at a Vyre well
+Check	Scythe of Vitur (uncharged)	Blood runes and vials of blood at a Vyre well
+Check	Serpentine helm	Zulrah's scales
+Check	Serpentine helm (uncharged)	Zulrah's scales
+Check	Skills necklace(1)	Teleport charges shown per item in its name
+Check	Skills necklace(2)	Teleport charges shown per item in its name
+Check	Skills necklace(3)	Teleport charges shown per item in its name
+Check	Skills necklace(4)	Teleport charges shown per item in its name
+Check	Skills necklace(5)	Teleport charges shown per item in its name
+Check	Skills necklace(6)	Teleport charges shown per item in its name
+Check	Skull sceptre	Remaining charges
+Check	Skull sceptre (i)	Remaining charges
+Check	Slayer ring (1)	Teleport charges shown per item in its name
+Check	Slayer ring (2)	Teleport charges shown per item in its name
+Check	Slayer ring (3)	Teleport charges shown per item in its name
+Check	Slayer ring (4)	Teleport charges shown per item in its name
+Check	Slayer ring (5)	Teleport charges shown per item in its name
+Check	Slayer ring (6)	Teleport charges shown per item in its name
+Check	Slayer ring (7)	Teleport charges shown per item in its name
+Check	Slayer ring (8)	Teleport charges shown per item in its name
+Check	Slayer's staff (e)	Remaining charges
+Check	Soul bearer	Remaining charges
+Check	Tanzanite helm	Zulrah's scales
+Check	Tanzanite helm (uncharged)	Zulrah's scales
+Check	Teleport crystal (1)	Teleport charges shown per item in its name
+Check	Teleport crystal (2)	Teleport charges shown per item in its name
+Check	Teleport crystal (3)	Teleport charges shown per item in its name
+Check	Teleport crystal (4)	Teleport charges shown per item in its name
+Check	Teleport crystal (5)	Teleport charges shown per item in its name
+Check	Thammaron's sceptre	Revenant ether
+Check	Thammaron's sceptre (a)	Revenant ether
+Check	Thammaron's sceptre (au)	Revenant ether
+Check	Thammaron's sceptre (u)	Revenant ether
+Check	Tome of Earth	Soiled pages
+Check	Tome of Earth (empty)	Soiled pages
+Check	Tome of Fire	Burnt pages
+Check	Tome of Fire (empty)	Burnt pages
+Check	Tome of Water	Soaked pages
+Check	Tome of Water (empty)	Soaked pages
+Check	Tonalztics of Ralos	Sunfire splinters
+Check	Tonalztics of Ralos (uncharged)	Sunfire splinters
+Check	Toxic blowpipe	Zulrah's scales and unpoisoned darts
+Check	Toxic blowpipe (empty)	Zulrah's scales and unpoisoned darts
+Check	Toxic Staff of the Dead	Zulrah's scales
+Check	Trident of the Seas	Death, chaos and fire runes, plus coins
+Check	Trident of the Seas (e)	Death, chaos and fire runes, plus coins
+Check	Trident of the Seas (e) (o)	Death, chaos and fire runes, plus coins
+Check	Trident of the Seas (full)	Death, chaos and fire runes, plus coins
+Check	Trident of the Seas (full) (o)	Death, chaos and fire runes, plus coins
+Check	Trident of the Seas (o)	Death, chaos and fire runes, plus coins
+Check	Trident of the Swamp	Death, chaos and fire runes, plus Zulrah's scales
+Check	Trident of the Swamp (e)	Death, chaos and fire runes, plus Zulrah's scales
+Check	Trident of the Swamp (e) (o)	Death, chaos and fire runes, plus Zulrah's scales
+Check	Trident of the Swamp (o)	Death, chaos and fire runes, plus Zulrah's scales
+Check	Tumeken's shadow	Soul and chaos runes
+Check	Tumeken's shadow (uncharged)	Soul and chaos runes
+Check	Uncharged toxic trident	Death, chaos and fire runes, plus Zulrah's scales
+Check	Uncharged toxic trident (e)	Death, chaos and fire runes, plus Zulrah's scales
+Check	Uncharged toxic trident (e) (o)	Death, chaos and fire runes, plus Zulrah's scales
+Check	Uncharged toxic trident (o)	Death, chaos and fire runes, plus Zulrah's scales
+Check	Uncharged trident	Death, chaos and fire runes, plus coins
+Check	Uncharged trident (e)	Death, chaos and fire runes, plus coins
+Check	Uncharged trident (e) (o)	Death, chaos and fire runes, plus coins
+Check	Uncharged trident (o)	Death, chaos and fire runes, plus coins
+Check	Ursine chainmace	Revenant ether
+Check	Ursine chainmace (u)	Revenant ether
+Check	Venator bow	Ancient essence
+Check	Venator bow (uncharged)	Ancient essence
+Check	Viggora's chainmace	Revenant ether
+Check	Viggora's chainmace (u)	Revenant ether
+Check	Warped sceptre	Earth and chaos runes
+Check	Warped sceptre (uncharged)	Earth and chaos runes
+Check	Webweaver bow	Revenant ether
+Check	Webweaver bow (u)	Revenant ether
+Check	Xeric's talisman	Lizardman fangs
+Check	Xeric's talisman (inert)	Lizardman fangs

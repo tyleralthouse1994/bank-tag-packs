@@ -236,14 +236,16 @@ final class Tools {
                         qty,
                         notices,
                         new JLabel()));
-        pack.add(
+        JLabel help =
                 new JLabel(
                         "<html><br>Banked · only items in the bank<br>Owned · includes carried"
                             + " items in previews<br>Best · highest available listed choices, with"
                             + " review for upgrades<br>Complete · includes missing items as"
                             + " goals<br>Personal · use your locked choices and approved"
                             + " alternatives<br><br>Level checks cover listed equipment only."
-                            + " Confirm other requirements in game.</html>"));
+                            + " Confirm other requirements in game.</html>");
+        help.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pack.add(help);
         tabs.addTab("Layout", pack);
         JPanel extras =
                 form(
@@ -481,8 +483,7 @@ final class Tools {
                             v,
                             "Subscribe to " + name + "?",
                             "Enable all current and future packs in this category, including other"
-                                + " catalog levels?"))
-                return;
+                                    + " catalog levels?")) return;
             v.apply(
                     () -> {
                         toggle(b.subscriptions, name);
@@ -616,7 +617,7 @@ final class Tools {
                     v,
                     v.c.exportPack(p),
                     "Template with quantities and alternatives. Personal notes, locks and grid"
-                        + " positions stay private.");
+                            + " positions stay private.");
         if (a == 4) {
             Plan plan = v.planner.plan(p, b, v.stock);
             if (plan.grid.isEmpty()) {
@@ -642,7 +643,7 @@ final class Tools {
                         v,
                         nativeExport(v.c, name.getText(), icon, plan.grid),
                         "RuneLite Bank Tags v1 · Visible items and positions only. Quantities and"
-                            + " notes stay private.");
+                                + " notes stay private.");
             } catch (IllegalArgumentException ex) {
                 tell(v, ex.getMessage());
             }
@@ -789,8 +790,11 @@ final class Tools {
                                 kept.locks.put(to, old.locks.get(from));
                             if (old.fills.containsKey(from))
                                 kept.fills.put(to, old.fills.get(from));
-                            if (old.positions.containsKey(from))
-                                kept.positions.put(to, old.positions.get(from));
+                            for (int unit = 0; unit < 28; unit++) {
+                                Integer position = old.positions.get(positionKey(from, unit));
+                                if (position != null)
+                                    kept.positions.put(positionKey(to, unit), position);
+                            }
                             if (old.ignored.contains(from)) kept.ignored.add(to);
                         });
         if (restore) {
@@ -1113,7 +1117,9 @@ final class Tools {
             Map<Integer, Integer> before, Map<Integer, Integer> after, int action, int at) {
         before.forEach(
                 (i, v) -> {
-                    if (action != 2 || i != at) after.put(remapIndex(i, action, at), v);
+                    int slot = i % 1024;
+                    if (action != 2 || slot != at)
+                        after.put(positionKey(remapIndex(slot, action, at), i / 1024), v);
                 });
     }
 
@@ -1154,7 +1160,7 @@ final class Tools {
                                 "Suggested choice",
                                 gearSummary(v, e.upgrade),
                                 "This item ranks higher in the pack. Check requirements and your"
-                                    + " combat style."
+                                        + " combat style."
                             },
                             "Later",
                             "Accept",
@@ -1173,7 +1179,7 @@ final class Tools {
                     tell(
                             v,
                             "Available gear changed. Reopen the pack to review its current"
-                                + " choices.");
+                                    + " choices.");
                     return;
                 }
                 v.apply(() -> b.change(p).fills.put(e.slot, e.upgrade));
@@ -1253,35 +1259,19 @@ final class Tools {
                         v,
                         "Restore catalog layout?",
                         "Replace the edited layout and title? Notes, folder and matching slot"
-                            + " settings will be kept."))
+                                + " settings will be kept."))
             v.apply(() -> saveEdit(v.c, b, p, original, true));
     }
 
     static void preview(LibraryPanel v, Pack p) {
         Book b = v.book;
         Plan plan = v.planner.plan(p, b, v.stock);
-        List<Entry> grid =
-                new ArrayList<>(
-                        Collections.nCopies(
-                                Math.min(
-                                        800,
-                                        Math.max(
-                                                56,
-                                                ((plan.rows.stream()
-                                                                                        .mapToInt(
-                                                                                                e ->
-                                                                                                        e.pos)
-                                                                                        .max()
-                                                                                        .orElse(0)
-                                                                                + 8)
-                                                                        / 8)
-                                                                * 8
-                                                        + 8)),
-                                null));
-        Set<Integer> slots = new HashSet<>();
-        boolean single = plan.rows.stream().allMatch(e -> slots.add(e.slot));
-        // Keep reserved positions in the model when their items are hidden.
-        for (Entry e : plan.rows) if (e.pos >= 0 && e.pos < grid.size()) grid.set(e.pos, e);
+        int end = plan.cells.isEmpty() ? 0 : plan.cells.lastKey() + 1;
+        int lines = Math.max(1, (end + 7) / 8);
+        if (b.shape(p) == Shape.Combined) lines = Math.max(7, lines);
+        List<Cell> grid = new ArrayList<>(Collections.nCopies(lines * 8, null));
+        plan.cells.forEach(grid::set);
+        boolean single = plan.rows.stream().allMatch(e -> e.primary);
         JTabbedPane tabs = new JTabbedPane();
         JPanel cells = new JPanel(new GridLayout(0, 8, 3, 3));
         cells.setBackground(v.bg);
@@ -1291,31 +1281,41 @@ final class Tools {
         Runnable draw =
                 () -> {
                     for (int i = 0; i < buttons.length; i++) {
-                        Entry occupant = grid.get(i);
-                        Entry e = occupant != null && occupant.display ? occupant : null;
+                        Cell cell = grid.get(i);
+                        Entry e = cell == null || !cell.visible ? null : cell.entry;
                         JButton button = buttons[i];
                         button.setText(e == null ? "" : v.c.name(e.item));
-                        button.setToolTipText(
-                                e == null
-                                        ? "Empty cell"
-                                        : v.c.name(e.item)
-                                                + " · "
-                                                + e.section
-                                                + " · "
-                                                + e.target
-                                                + " needed");
-                        button.setBackground(i == source[0] ? v.gold : e == null ? v.bg : v.tile);
-                        button.setForeground(e != null && e.owned > 0 ? v.accent : v.dim);
                         button.setIcon(null);
-                        if (e != null && v.host != null) {
+                        if (e == null) {
+                            button.setToolTipText("Empty cell");
+                            button.setBackground(v.bg);
+                            button.setBorder(BorderFactory.createEmptyBorder());
+                            continue;
+                        }
+                        GridStyle style = GridStyle.of(v.c, e);
+                        button.setBackground(style == null ? v.tile : style.tile);
+                        button.setBorder(
+                                style == null
+                                        ? BorderFactory.createEmptyBorder()
+                                        : BorderFactory.createMatteBorder(0, 0, 2, 0, style.edge));
+                        button.setToolTipText(
+                                v.c.name(e.item)
+                                        + " · "
+                                        + e.section
+                                        + " · "
+                                        + e.target
+                                        + " needed"
+                                        + (style == null ? "" : " · " + style));
+                        button.setForeground(e.owned > 0 ? v.accent : v.dim);
+                        if (v.host != null) {
                             JLabel icon = new JLabel();
                             int pos = i;
                             icon.addPropertyChangeListener(
                                     "icon",
                                     ev -> {
-                                        if (grid.get(pos) == e) {
+                                        if (grid.get(pos) == cell && icon.getIcon() != null) {
                                             button.setText("");
-                                            button.setIcon(icon.getIcon());
+                                            button.setIcon(GridStyle.large(icon.getIcon()));
                                         }
                                     });
                             v.host.picture(icon, e.item);
@@ -1326,24 +1326,22 @@ final class Tools {
             int pos = i;
             JButton btn = v.button("", () -> {});
             buttons[i] = btn;
-            btn.setPreferredSize(new Dimension(61, 39));
+            btn.setPreferredSize(new Dimension(64, 47));
             btn.addMouseListener(
                     new java.awt.event.MouseAdapter() {
                         @Override
-                        public void mousePressed(java.awt.event.MouseEvent e) {
-                            source[0] =
-                                    single && grid.get(pos) != null && grid.get(pos).display
-                                            ? pos
-                                            : -1;
+                        public void mousePressed(java.awt.event.MouseEvent event) {
+                            Cell cell = grid.get(pos);
+                            source[0] = single && cell != null && cell.visible ? pos : -1;
                             if (source[0] >= 0) btn.setBackground(v.gold);
                         }
 
                         @Override
                         public void mouseReleased(java.awt.event.MouseEvent event) {
+                            if (source[0] < 0) return;
                             Point point = SwingUtilities.convertPoint(btn, event.getPoint(), cells);
-                            Component target = cells.getComponentAt(point);
-                            int to = Arrays.asList(buttons).indexOf(target);
-                            if (source[0] >= 0 && to >= 0 && to != source[0]) {
+                            int to = Arrays.asList(buttons).indexOf(cells.getComponentAt(point));
+                            if (to >= 0 && to != source[0]) {
                                 Collections.swap(grid, source[0], to);
                                 changed[0] = true;
                             }
@@ -1358,61 +1356,35 @@ final class Tools {
         north.add(cells, BorderLayout.NORTH);
         north.setBackground(v.bg);
         JScrollPane sp = new JScrollPane(north);
-        sp.setPreferredSize(new Dimension(554, 374));
+        sp.setPreferredSize(new Dimension(554, Math.min(7, Math.max(lines, 3)) * 50));
+        sp.getVerticalScrollBar().setUnitIncrement(50);
         tabs.addTab("Bank layout", sp);
-        DefaultTableModel table =
-                new DefaultTableModel(
-                        new String[] {"Item", "Target", "Bank", "Carried", "Take", "Status"}, 0) {
-                    @Override
-                    public boolean isCellEditable(int r, int col) {
-                        return false;
-                    }
-
-                    @Override
-                    public Class<?> getColumnClass(int i) {
-                        return i == 0 || i == 5
-                                ? String.class
-                                : i == 3 ? Long.class : Integer.class;
-                    }
-                };
-        for (Entry e : plan.rows)
-            table.addRow(
-                    new Object[] {
-                        v.c.name(e.item),
-                        e.target,
-                        v.stock.bank(e.item),
-                        v.stock.carried(e.item),
-                        e.need,
-                        !v.stock.known
-                                ? "Unknown"
-                                : !e.usable
-                                        ? "Check level"
-                                        : e.optional
-                                                ? "Optional"
-                                                : e.owned < e.target
-                                                        ? "Short"
-                                                        : e.need == 0 ? "Packed" : "In bank"
-                    });
-        JTable data = new JTable(table);
-        data.setAutoCreateRowSorter(true);
-        data.getColumnModel().getColumn(0).setPreferredWidth(178);
-        tabs.addTab("Restock", new JScrollPane(data));
+        tabs.addTab("Restock", Restock.panel(v.c, plan, v.stock));
         String hint =
-                plan.grid.isEmpty()
-                        ? "No matches. Open a bank or use Complete to preview every item."
-                        : !single
-                                ? "Choose Best or lock one choice per slot to rearrange this"
-                                      + " layout."
-                                : "Drag cells to swap positions. Use Save order to keep your"
-                                      + " changes.";
+                plan.truncated
+                        ? "Quantity exceeds the display limit. Check the targets before banking."
+                        : plan.inventory > 28
+                                ? "More than 28 items. Review extra items below the inventory."
+                                : plan.grid.isEmpty()
+                                        ? "No matches. Open a bank or use Complete to preview every"
+                                              + " item."
+                                        : !single
+                                                ? "Choose Best or lock one choice per slot to"
+                                                      + " rearrange this layout."
+                                                : "Drag cells to swap positions. Use Save order to"
+                                                      + " keep your changes.";
         int answer =
                 choice(
                         v,
                         p.label(),
                         new Object[] {
                             hint,
+                            GridStyle.legend(),
                             tabs,
                             plan.summary()
+                                    + (plan.inventory > 0
+                                            ? "  ·  " + plan.inventory + "/28 inventory slots"
+                                            : "")
                                     + "  ·  "
                                     + String.format(Locale.US, "%,d", plan.price)
                                     + " gp"
@@ -1438,8 +1410,8 @@ final class Tools {
                     Pref f = b.change(p);
                     f.shape = Shape.Custom;
                     for (int i = 0; i < grid.size(); i++) {
-                        Entry e = grid.get(i);
-                        if (e != null) f.positions.put(e.slot, i);
+                        Cell cell = grid.get(i);
+                        if (cell != null) f.positions.put(cell.key(), i);
                     }
                 });
         if (answer == 0) v.open(p);
@@ -1477,7 +1449,7 @@ final class Tools {
                         model.addRow(new Object[] {item, count, "Outside current pack selections"});
                     if (n.matches(
                             ".*(potion|brew|restore|super"
-                                + " combat|antidote.*|antifire.*|stamina.*)\\([1-3]\\)"))
+                                    + " combat|antidote.*|antifire.*|stamina.*)\\([1-3]\\)"))
                         model.addRow(new Object[] {item, count, "Part dose · consider decanting"});
                     if (n.matches(".*(amulet|necklace|pendant|ring of|bracelet).*\\([1-3]\\)"))
                         model.addRow(new Object[] {item, count, "Low charges · use these first"});
