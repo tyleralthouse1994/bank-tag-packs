@@ -8,7 +8,6 @@ import static org.junit.Assert.*;
 
 import com.google.gson.Gson;
 
-import net.runelite.api.Item;
 import net.runelite.client.plugins.banktags.tabs.Layout;
 
 import org.junit.*;
@@ -157,18 +156,13 @@ public class InventoryTest {
         Plan x = planner.plan(p, book, stock);
         assertEquals(2, Collections.frequency(x.grid.values(), shark));
         assertEquals(5, x.inventory);
-        Layout layout = new Layout("test");
         for (int amount : new int[] {4, 2, 0, 3}) {
-            BankTagPacksPlugin.applyLayout(
-                    layout,
-                    new HashSet<>(),
-                    x.layout(true, stock),
-                    true,
-                    new Item[] {new Item(shark, amount)},
-                    x.bankThresholds());
+            stock.bank.put(shark, amount);
+            Layout layout = new Layout("test", NativeTabs.positions(planner.plan(p, book, stock)));
             assertEquals(
                     amount, Arrays.stream(layout.getLayout()).filter(id -> id == shark).count());
         }
+        stock.bank.put(shark, 2);
         book.shape = Shape.Custom;
         book.change(p).positions.put(positionKey(1, 1), 17);
         Plan moved = planner.plan(p, book, stock);

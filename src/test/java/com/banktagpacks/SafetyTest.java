@@ -193,30 +193,21 @@ public class SafetyTest {
     }
 
     @Test
-    public void liveLayoutAndFilterStayInSyncOnWithdrawAndRedeposit() {
-        net.runelite.client.plugins.banktags.tabs.Layout layout =
-                new net.runelite.client.plugins.banktags.tabs.Layout("test");
-        int[] cells = {385, -1, 952, 385};
-        Set<Integer> filter = new HashSet<>();
-        net.runelite.api.Item[] full = {
-            new net.runelite.api.Item(385, 2),
-            new net.runelite.api.Item(952, 1),
-            new net.runelite.api.Item(995, 5)
-        };
-        net.runelite.api.Item[] partial = {
-            new net.runelite.api.Item(385, 0), new net.runelite.api.Item(952, 1)
-        };
-        BankTagPacksPlugin.applyLayout(layout, filter, cells, true, full);
-        assertArrayEquals(cells, layout.getLayout());
-        assertEquals(Set.of(385, 952), filter);
-        BankTagPacksPlugin.applyLayout(layout, filter, cells, true, partial);
-        assertArrayEquals(new int[] {-1, -1, 952, -1}, layout.getLayout());
-        assertEquals(Set.of(952), filter);
-        BankTagPacksPlugin.applyLayout(layout, filter, cells, true, full);
-        assertArrayEquals(cells, layout.getLayout());
-        BankTagPacksPlugin.applyLayout(layout, filter, cells, false, partial);
-        assertArrayEquals(cells, layout.getLayout());
-        assertEquals(Set.of(385, 952), filter);
+    public void savedPositionsFollowThePreviewForEverySelectionMode() {
+        int food = add("Shark", 2);
+        int weapon = add("Abyssal whip", 1);
+        stock.equipment.put(weapon, 3);
+        for (Mode mode : Mode.values()) {
+            book.mode = mode;
+            Plan plan = plan("Gear=Abyssal whip/Supplies=3*Shark;Spade");
+            int[] cells = NativeTabs.positions(plan);
+            assertEquals(weapon, cells[16]);
+            assertEquals(food, cells[4]);
+            assertEquals(food, cells[5]);
+            assertEquals(mode == Mode.Complete ? food : -1, cells[6]);
+            for (int i = 0; i < cells.length; i++)
+                assertEquals(plan.grid.getOrDefault(i, -1).intValue(), cells[i]);
+        }
     }
 
     @Test

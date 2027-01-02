@@ -79,7 +79,7 @@ public class RaidAndStyleTest {
                         "test",
                         "Roles",
                         "Gear=Abyssal whip|Twisted bow|Kodai wand;Slayer helmet (i);Barrows"
-                            + " gloves;Lightbearer;Neitiznot faceguard");
+                                + " gloves;Lightbearer;Neitiznot faceguard");
         for (String name : List.of("Abyssal whip", "Twisted bow", "Kodai wand")) {
             stock.bank.clear();
             stock.bank.put(c.id(name), 1);

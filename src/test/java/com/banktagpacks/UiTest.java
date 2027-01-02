@@ -67,6 +67,9 @@ public class UiTest {
                 () -> {
                     LibraryPanel v =
                             new LibraryPanel(null, catalog, new Planner(catalog), new Gson());
+                    v.installer =
+                            (panel, owner, profile, linked, label, icon, cells, done) ->
+                                    done.accept(NativeTabs.title(label), "Added " + label);
                     try {
                         test.accept(v);
                     } finally {
@@ -92,7 +95,8 @@ public class UiTest {
     }
 
     private static boolean label(Container parent, String text) {
-        return find(parent, JLabel.class).stream().anyMatch(b -> text.equals(b.getText()));
+        return find(parent, JLabel.class).stream()
+                .anyMatch(b -> text.equals(b.getText()) || text.equals(b.getToolTipText()));
     }
 
     private static void choose(Container parent, Enum<?> value) {
@@ -132,7 +136,7 @@ public class UiTest {
 
     private static void paint(JComponent view, String name) {
         boolean sidebar = view instanceof LibraryPanel;
-        int w = sidebar ? 225 : 712;
+        int w = 225;
         int h = sidebar ? 672 : 516;
         view.setSize(w, h);
         arrange(view);
@@ -174,7 +178,10 @@ public class UiTest {
                     assertFits(recent, recent.getText(), v.book.iconSize + recent.getIconTextGap());
                     recent.doClick(0);
                     paint(v, "raid");
-                    assertTrue(button(v, "Imbued Saradomin cape").getText().contains("<br>"));
+                    assertFits(
+                            button(v, "Imbued Saradomin cape"),
+                            button(v, "Imbued Saradomin cape").getText(),
+                            0);
                     v.book.favorites.add(p.key);
                     v.go(2);
                     paint(v, "favorites");
@@ -210,10 +217,15 @@ public class UiTest {
                     v.refresh(0);
                     assertTrue(v.matches().stream().anyMatch(p -> p.key.equals("b-vorkath")));
                     paint(v, "search");
-                    button(v, "Use once").doClick(0);
+                    button(v, "Add").doClick(0);
+                    assertEquals(1, v.links.pending.size());
+                    assertTrue(label(v, "Queued for your next bank visit"));
+                    button(v, "Cancel queued tab").doClick(0);
+                    assertTrue(v.links.pending.isEmpty());
+                    button(v, v.matches().get(0).label()).doClick(0);
                     assertNotNull(v.detail);
                     assertTrue(v.book.enabled.isEmpty());
-                    assertTrue(label(v, "Open your bank to use this pack"));
+                    assertTrue(button(v, "Add").isEnabled());
                     paint(v, "detail");
                     button(v, "‹ Back").doClick(0);
                     assertNull(v.detail);
@@ -241,7 +253,7 @@ public class UiTest {
                             .findFirst()
                             .orElseThrow()
                             .doClick(0);
-                    assertTrue(button(v, "Enable recommended").isEnabled());
+                    assertTrue(button(v, "Add").isEnabled());
                     paint(v, "category");
                     v.search.setText("Vorkath");
                     v.refresh(0);
@@ -266,7 +278,7 @@ public class UiTest {
                     v.stock.open = true;
                     v.stock.bank.put(p.icon(), 1);
                     v.inspect(p);
-                    button(v, "Enable").doClick(0);
+                    button(v, "Add").doClick(0);
                     assertTrue(v.book.enabled.contains(p.key));
                     for (Palette theme : Palette.values()) {
                         v.book.palette = theme;
@@ -285,14 +297,14 @@ public class UiTest {
                         assertEquals(shape, v.book.pref(p).shape);
                         paint(v, "shape-" + shape);
                     }
-                    button(v, "Pin").doClick(0);
-                    button(v, "☆ Save").doClick(0);
-                    button(v, "Open").doClick(0);
-                    assertTrue(v.book.pinned.contains(p.key));
+                    button(v, "View tab").doClick(0);
+                    assertEquals(1, v.links.names.size());
+                    v.book.favorites.add(p.key);
                     assertTrue(v.book.recent.contains(p.key));
                     button(v, "Favorites").doClick(0);
                     assertEquals(List.of(p), v.matches());
-                    button(v, "Disable").doClick(0);
+                    v.book.enable(p, false);
+                    assertTrue(v.links.names.containsKey(p.key));
                     assertFalse(v.book.enabled.contains(p.key));
                     assertFalse(v.book.pinned.contains(p.key));
                     assertEquals(List.of(p), v.matches());
@@ -333,13 +345,12 @@ public class UiTest {
                     source.setSelectedItem("Pinned");
                     button(gallery, p.label()).doClick(0);
                     assertEquals(p.key, v.detail);
-                    assertEquals(List.of(p.key), v.book.recent);
+                    assertTrue(v.book.recent.isEmpty());
                 });
     }
 
     @Test
-    public void temporaryRecentAndFavoritesStayAboveCategoriesWithNoDuplicateRows()
-            throws Exception {
+    public void addedRecentAndFavoritesStayAboveCategoriesWithNoDuplicateRows() throws Exception {
         session(
                 v -> {
                     Pack favorite = catalog.all.get("b-vorkath-xbow");
@@ -347,12 +358,12 @@ public class UiTest {
                     v.stock.open = v.stock.known = true;
                     v.stock.bank.put(favorite.icon(), 1);
                     v.stock.bank.put(recent.icon(), 1);
-                    v.open(favorite);
-                    button(v, "☆ Save").doClick(0);
-                    v.open(recent);
+                    v.tabClick(favorite);
+                    v.book.favorites.add(favorite.key);
+                    v.tabClick(recent);
                     v.go(0);
                     paint(v, "shortcuts");
-                    assertTrue(v.book.enabled.isEmpty());
+                    assertEquals(2, v.links.names.size());
                     assertEquals(List.of(recent.key, favorite.key), v.book.recent);
                     List<JLabel> labels = find(v, JLabel.class);
                     List<String> headlines = new ArrayList<>();
@@ -446,7 +457,9 @@ public class UiTest {
                             .orElseThrow()
                             .doClick(0);
                     assertEquals("private", v.detail);
-                    button(v, "Enable").doClick(0);
+                    v.stock.open = v.stock.known = true;
+                    v.stock.bank.put(imported.icon(), 1);
+                    button(v, "Add").doClick(0);
                     button(v, "My packs").doClick(0);
                     assertEquals("private", v.matches().get(0).key);
                     v.switchPage("Other");
@@ -454,6 +467,139 @@ public class UiTest {
                     assertTrue(v.book.custom.isEmpty());
                     assertTrue(v.book.enabled.isEmpty());
                     assertEquals(before, catalog.all.size());
+                });
+    }
+
+    @Test
+    public void queuedAddUsesNextSnapshotAndReviewStaysInsideTheSidebar() throws Exception {
+        session(
+                v -> {
+                    Pack p = catalog.all.get("b-nex");
+                    v.inspect(p);
+                    button(v, "Add").doClick(0);
+                    assertTrue(v.links.pending.contains(p.key));
+                    Planner.Stock stock = new Planner.Stock();
+                    stock.known = stock.open = true;
+                    stock.bank.put(p.icon(), 1);
+                    stock.bank.put(catalog.id("Prayer potion(2)"), 4);
+                    v.update(null, stock);
+                    assertEquals("nex crossbow mass", v.links.names.get(p.key));
+                    assertTrue(v.links.pending.isEmpty());
+                    button(v, "Bank review").doClick(0);
+                    paint(v, "review");
+                    assertTrue(label(v, "Bank review"));
+                    assertTrue(
+                            find(v, JLabel.class).stream()
+                                    .anyMatch(
+                                            l ->
+                                                    String.valueOf(l.getText())
+                                                            .contains("decanting")));
+                    button(v, "‹ Back").doClick(0);
+                    assertEquals(p.key, v.detail);
+                    button(v, "Restock").doClick(0);
+                    paint(v, "restock");
+                    assertTrue(v.restocking);
+                    assertTrue(
+                            find(v, JButton.class).stream()
+                                    .noneMatch(
+                                            b ->
+                                                    List.of(
+                                                                    "Use once",
+                                                                    "Enable",
+                                                                    "Settings",
+                                                                    "☆",
+                                                                    "Open")
+                                                            .contains(b.getActionCommand())));
+                    stock.tabs.clear();
+                    v.update(null, stock);
+                    v.refresh();
+                    assertTrue(v.links.names.isEmpty());
+                    assertTrue(button(v, "Add").isEnabled());
+                });
+    }
+
+    @Test
+    public void sidebarPagesAndSavedRevisionFitAtStandardWidth() throws Exception {
+        session(
+                v -> {
+                    Pack p = catalog.all.get("b-nex");
+                    v.stock = NativeTabsTest.nexStock(p);
+                    int coif = catalog.id("Karil's coif");
+                    v.stock.equipment.put(coif, 0);
+                    v.stock.untagged.add(p.icon());
+                    v.go(0);
+                    for (String screen :
+                            List.of("Filters", "Tools", "Profiles", "Supplies", "Global items")) {
+                        v.showPage(screen);
+                        paint(v, screen);
+                        v.back();
+                    }
+                    v.inspect(p);
+                    button(v, "Add").doClick(0);
+                    v.stock.bank.remove(13441);
+                    v.refresh();
+                    button(v, "Review tab changes").doClick(0);
+                    paint(v, "update");
+                    v.back();
+                    button(v, "Gear idea").doClick(0);
+                    paint(v, "guide");
+                    button(v, "Create custom copy").doClick(0);
+                    assertEquals(1, v.book.custom.size());
+                    Pack copy = v.book.collection.get(v.detail);
+                    v.book.save(catalog, copy.key, "My next edit", copy.definition);
+                    v.refresh();
+                    button(v, "Version history").doClick(0);
+                    paint(v, "history");
+                    button(v, "Restore this version").doClick(0);
+                    assertEquals(copy.title, v.book.collection.get(copy.key).title);
+                    v.bankReview();
+                    paint(v, "untagged");
+                });
+    }
+
+    @Test
+    public void filtersApplyAndCanBeClearedWithoutClosingSearch() throws Exception {
+        session(
+                v -> {
+                    v.stock = NativeTabsTest.nexStock(catalog.all.get("b-nex"));
+                    v.search.setText("Nex");
+                    v.refresh();
+                    button(v, "Filters").doClick(0);
+                    find(v, JComboBox.class).get(1).setSelectedItem("Ready");
+                    button(v, "Apply").doClick(0);
+                    assertEquals(1, v.matches().size());
+                    assertEquals("b-nex", v.matches().get(0).key);
+                    button(v, "Filtered").doClick(0);
+                    button(v, "Clear all").doClick(0);
+                    assertEquals("All", v.filter);
+                    assertTrue(v.search.getText().isEmpty());
+                });
+    }
+
+    @Test
+    public void inlinePackOptionsAndPlanningReturnToSamePack() throws Exception {
+        session(
+                v -> {
+                    Pack p = catalog.all.get("b-nex");
+                    v.stock = NativeTabsTest.nexStock(p);
+                    v.inspect(p);
+                    button(v, "More").doClick(0);
+                    paint(v, "options");
+                    button(v, "Notes and icon").doClick(0);
+                    paint(v, "notes");
+                    find(v, JTextField.class).get(0).setText("Shark");
+                    button(v, "Save notes and icon").doClick(0);
+                    assertEquals(catalog.id("Shark"), v.book.pref(p).icon);
+                    button(v, "Plan 1 trip").doClick(0);
+                    paint(v, "trip");
+                    find(v, JTextField.class).get(0).setText("4");
+                    button(v, "Save trip plan").doClick(0);
+                    assertEquals(4, v.book.pref(p).trips);
+                    assertTrue(v.restocking);
+                    assertEquals(p.key, v.detail);
+                    button(v, "More").doClick(0);
+                    button(v, "Save to Favorites").doClick(0);
+                    assertTrue(v.book.favorites.contains(p.key));
                 });
     }
 }

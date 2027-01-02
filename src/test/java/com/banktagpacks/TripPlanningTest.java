@@ -161,8 +161,8 @@ public class TripPlanningTest {
         Pack p =
                 pack(
                         "Gear=Trident of the Seas/Kit=19*Manta ray;3*Prayer potion(4);Extended"
-                            + " super antifire(4);Divine ranging potion(4);?Anglerfish;200*Fire"
-                            + " rune");
+                                + " super antifire(4);Divine ranging potion(4);?Anglerfish;200*Fire"
+                                + " rune");
         bank("Trident of the Seas", 1);
         bank("Manta ray", 380);
         bank("Prayer potion(4)", 48);
