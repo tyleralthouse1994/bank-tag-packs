@@ -18,7 +18,11 @@ final class Planner {
         final Set<Integer> twoHanded = new HashSet<>(), members = new HashSet<>();
         final Map<Integer, Long> prices = new HashMap<>();
         final Map<Integer, String> stats = new HashMap<>();
+        final Set<Integer> untagged = new HashSet<>();
         final Set<Integer> empty = new HashSet<>();
+        final Set<String> tabs = new HashSet<>();
+        final Set<net.runelite.api.Quest> unfinished = new HashSet<>(), completed = new HashSet<>();
+        String activeTag;
         boolean known, open;
 
         int bank(int id) {
@@ -111,6 +115,12 @@ final class Planner {
     }
 
     static final class Plan {
+        final Map<Integer, Integer> reserves = new HashMap<>();
+
+        int bank(Stock stock, int id) {
+            return Math.max(0, stock.bank(id) - reserves.getOrDefault(id, 0));
+        }
+
         final List<Entry> rows = new ArrayList<>();
         final Map<Integer, Integer> grid = new TreeMap<>();
         final NavigableMap<Integer, Cell> cells = new TreeMap<>();
@@ -127,12 +137,6 @@ final class Planner {
             return required > 0 && required == ready && fits();
         }
 
-        int[] bankThresholds() {
-            int[] values = new int[cells.isEmpty() ? 0 : cells.lastKey() + 1];
-            cells.forEach((pos, cell) -> values[pos] = cell.threshold);
-            return values;
-        }
-
         long price;
         boolean incompletePrice, eligibleOnly;
 
@@ -144,7 +148,7 @@ final class Planner {
                     (position, cell) -> {
                         Entry e = cell.entry;
                         if ((!eligibleOnly || e.usable)
-                                && (goals || stock.bank(e.item) >= cell.threshold))
+                                && (goals || bank(stock, e.item) >= cell.threshold))
                             cells[position] = e.item;
                     });
             return cells;
@@ -261,7 +265,7 @@ final class Planner {
         out.runeReminder = b.runeReminder;
         out.ammoReminder = b.ammoReminder;
         Map<Integer, Long> used = new HashMap<>();
-        List<Slot> rows = new ArrayList<>(p.slots);
+        List<Slot> rows = SupplyPolicy.rows(c, p, b, s);
         for (int id : b.always)
             if (c.names.containsKey(id) && p.slots.stream().noneMatch(o -> o.choices.contains(id)))
                 rows.add(new Slot("Pinned", List.of(id), 1, true));
@@ -273,12 +277,19 @@ final class Planner {
             Integer lock = f.locks.get(i);
             List<Integer> choices = new ArrayList<>();
             for (int original : row.choices) {
-                int id = b.replacements.getOrDefault(original, original);
+                int id =
+                        lock != null && lock == original
+                                ? original
+                                : b.replacements.getOrDefault(original, original);
                 if (!f.excluded.contains(id) && !b.block.contains(id) && !choices.contains(id))
                     choices.add(id);
             }
             if (choices.isEmpty()) continue;
             if (!choices.contains(lock)) lock = null;
+            if (lock == null && !equipment && !row.store() && !b.supplies.isEmpty())
+                Discovery.prioritize(c, b.supplies, choices);
+            if (lock == null && isGear && "Prefer worn".equals(b.supplies.get(SupplyPolicy.WORN)))
+                choices.sort(Comparator.comparingInt(id -> s.worn.containsKey(id) ? 0 : 1));
             int candidate = choices.get(0);
             boolean matched = false, full = false;
             Map<Integer, Integer> resolved = new LinkedHashMap<>();
@@ -292,8 +303,14 @@ final class Planner {
                                                 .anyMatch(v -> v != item && family.contains(v)));
                 int real = preferred(item, b, s, exact);
                 if (f.excluded.contains(real)) real = item;
+                if (lock == null && !row.store() && !equipment && !b.supplies.isEmpty())
+                    real = SupplyPolicy.dose(c, b, f, s, real, row.amount);
+                if (!row.store() && !equipment && !b.reserves.isEmpty()) {
+                    int minimum = SupplyPolicy.reserved(c, b, real);
+                    if (minimum > 0) out.reserves.put(real, minimum);
+                }
                 resolved.put(item, real);
-                long have = s.owned(real) - used.getOrDefault(real, 0L);
+                long have = s.carried(real) + out.bank(s, real) - used.getOrDefault(real, 0L);
                 int amount =
                         Restock.stack(c, real)
                                 ? 1
@@ -329,8 +346,14 @@ final class Planner {
                     }
                 }
             }
+            boolean tracked =
+                    equipment
+                            && b.enabled.contains(p.key)
+                            && (mode == Mode.Banked || mode == Mode.Owned)
+                            && f.fills.containsKey(i);
+            if (tracked && s.owned(resolved.get(selected)) == 0) selected = candidate;
             int upgrade =
-                    best
+                    (best || tracked)
                                     && matched
                                     && equipment
                                     && lock == null
@@ -345,14 +368,21 @@ final class Planner {
                 int item = resolved.get(choice);
                 if (!seen.add(item)) continue;
                 boolean show =
-                        mode == Mode.Complete || (strict ? s.bank(item) > 0 : s.owned(item) > 0);
+                        mode == Mode.Complete
+                                || (strict
+                                        ? out.bank(s, item) > 0
+                                        : out.bank(s, item) + s.carried(item) > 0);
                 int equip = s.equipment.getOrDefault(item, -1);
                 if (isGear && best && twoHanded && equip == 5) continue;
                 boolean acceptable = !equipment || allowed(item, s, b);
                 if (best && !acceptable) show = false;
                 if (isGear && best && acceptable && s.twoHanded.contains(item) && s.owned(item) > 0)
                     twoHanded = true;
-                boolean primary = !counted && (best || lock != null || choice == candidate);
+                boolean primary =
+                        !counted
+                                && (best
+                                        || lock != null
+                                        || item == resolved.get(tracked ? selected : candidate));
                 boolean optional = row.store() || row.optional || !primary;
                 if (primary) counted = true;
                 long previous = used.getOrDefault(item, 0L);
@@ -364,7 +394,7 @@ final class Planner {
                 }
                 int target = Farming.target(c, p, f, row, item) - (i == spare ? 1 : 0);
                 int required = Restock.stack(c, item) ? 1 : target;
-                long have = Math.max(0L, s.owned(item) - previous);
+                long have = Math.max(0L, out.bank(s, item) + s.carried(item) - previous);
                 int need = (int) Math.max(0, target - Math.max(0L, s.carried(item) - previous));
                 if (!optional) {
                     used.put(item, previous + required);
@@ -376,7 +406,7 @@ final class Planner {
                     else out.price += price * target;
                 }
                 if (have > 0) out.found++;
-                if (upgrade > 0) out.upgrades++;
+                if (upgrade > 0 && primary) out.upgrades++;
                 out.rows.add(
                         new Entry(
                                 i,
@@ -386,7 +416,7 @@ final class Planner {
                                 target,
                                 have,
                                 need,
-                                upgrade,
+                                primary ? upgrade : -1,
                                 optional,
                                 show,
                                 acceptable,
@@ -512,7 +542,8 @@ final class Planner {
                                         Math.max(1, 800 - out.cells.size() - remainingRows)));
                 if (count < e.target) out.truncated = true;
             }
-            long available = mode == Mode.Owned ? stock.owned(e.item) : stock.bank(e.item);
+            long available =
+                    out.bank(stock, e.item) + (mode == Mode.Owned ? stock.carried(e.item) : 0);
             for (int unit = 0; unit < count; unit++) {
                 int threshold = perUnit ? allocated.merge(e.item, 1, Integer::sum) : 1;
                 boolean visible = e.display && (mode == Mode.Complete || threshold <= available);
@@ -557,9 +588,14 @@ final class Planner {
 
     // Called exclusively on the Swing thread. Establish a baseline once, before suggesting changes.
     void baseline(Pack p, Book b, Stock s) {
-        if (!s.known || (b.mode(p) != Mode.Best && b.mode(p) != Mode.Personal)) return;
+        if (!s.known
+                || b.mode(p) == Mode.Complete
+                || (b.mode(p) != Mode.Best
+                        && b.mode(p) != Mode.Personal
+                        && !b.enabled.contains(p.key))) return;
         for (Entry e : plan(p, b, s).rows)
-            if (e.slot < p.slots.size()
+            if (e.primary
+                    && e.slot < p.slots.size()
                     && p.slots.get(e.slot).equipment()
                     && e.owned > 0
                     && e.usable) b.change(p).fills.putIfAbsent(e.slot, e.base);

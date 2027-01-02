@@ -24,8 +24,22 @@ import javax.swing.text.View;
 
 final class LibraryPanel extends PluginPanel {
     private static final String[] TABS = {"Browse", "My packs", "Favorites", "Custom"};
-    private static final int GALLERY_WIDTH = 624;
+
+    @FunctionalInterface
+    interface Installer {
+        void install(
+                LibraryPanel panel,
+                Book owner,
+                String profile,
+                String linked,
+                String label,
+                int icon,
+                int[] cells,
+                java.util.function.BiConsumer<String, String> callback);
+    }
+
     final BankTagPacksPlugin host;
+    Installer installer;
     final Catalog c;
     final Planner planner;
     final Gson gson;
@@ -34,13 +48,15 @@ final class LibraryPanel extends PluginPanel {
     private final JPanel top = column();
     private final JScrollPane scroll = new JScrollPane(list);
     private final JLabel status = new JLabel();
-    private final Set<String> folded = new HashSet<>(), unfolded = new HashSet<>();
+    String style = "Any style", tier = "All tiers", access = "Any access";
+    final Sidebar sidebar = new Sidebar(this);
+    int panelScroll;
     final Deque<String> undo = new ArrayDeque<>();
     private final Map<Integer, Integer> scrolls = new HashMap<>();
     final Set<String> selected = new LinkedHashSet<>();
     String profile, page = "Main";
     List<String> pages = new ArrayList<>(List.of("Main"));
-    Book book;
+    volatile Book book;
     Stock stock = new Stock();
     Color bg, tile, gold, ink, dim, accent;
     int tab;
@@ -51,13 +67,29 @@ final class LibraryPanel extends PluginPanel {
     String detail;
     private int detailScroll;
     private final javax.swing.Timer typing;
-    private JDialog popup;
-    boolean bulk;
+    private JPanel galleryView;
+    private boolean review;
+    private int reviewScroll, reviewLimit = 30;
+    private String reviewType = "All suggestions";
+    private final JTextField reviewSearch = new JTextField();
+    private final javax.swing.Timer reviewTyping;
+    private final Set<String> busy = new HashSet<>();
+
+    static final class Links {
+        Map<String, int[]> targets = new HashMap<>();
+        Map<String, int[]> saved = new HashMap<>();
+        Map<String, String> names = new HashMap<>();
+        Set<String> pending = new LinkedHashSet<>();
+    }
+
+    Links links = new Links();
+    boolean bulk, restocking;
     String notice = "";
 
     LibraryPanel(BankTagPacksPlugin host, Catalog c, Planner planner, Gson gson) {
         super(false);
         this.host = host;
+        if (host != null) installer = host::install;
         this.c = c;
         this.planner = planner;
         this.gson = gson;
@@ -78,6 +110,15 @@ final class LibraryPanel extends PluginPanel {
                             refresh(0);
                         });
         typing.setRepeats(false);
+        reviewTyping =
+                new javax.swing.Timer(
+                        160,
+                        e -> {
+                            reviewLimit = 30;
+                            if (review) refresh(0);
+                        });
+        reviewTyping.setRepeats(false);
+        watch(reviewSearch, reviewTyping::restart);
         watch(search, typing::restart);
         search.addActionListener(
                 e -> {
@@ -87,6 +128,36 @@ final class LibraryPanel extends PluginPanel {
                         save();
                     }
                 });
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+                .put(KeyStroke.getKeyStroke("control F"), "findPack");
+        getActionMap()
+                .put(
+                        "findPack",
+                        new AbstractAction() {
+                            public void actionPerformed(ActionEvent e) {
+                                if (review) {
+                                    reviewSearch.requestFocusInWindow();
+                                    reviewSearch.selectAll();
+                                } else if (detail == null && !sidebar.open()) {
+                                    search.requestFocusInWindow();
+                                    search.selectAll();
+                                }
+                            }
+                        });
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+                .put(KeyStroke.getKeyStroke("ESCAPE"), "previous");
+        getActionMap()
+                .put(
+                        "previous",
+                        new AbstractAction() {
+                            public void actionPerformed(ActionEvent e) {
+                                if (galleryView != null) closeGallery();
+                                else if (sidebar.open() || review || detail != null) back();
+                                else if (!search.getText().isEmpty()) {
+                                    search.setText("");
+                                }
+                            }
+                        });
         header();
         refresh(0);
     }
@@ -130,7 +201,6 @@ final class LibraryPanel extends PluginPanel {
         page = name;
         if (!pages.contains(page)) pages.add(page);
         if (host != null) {
-            host.closeView();
             host.write(profile, "pages", String.join("|", pages.subList(1, pages.size())));
         }
         readOnly = false;
@@ -144,9 +214,31 @@ final class LibraryPanel extends PluginPanel {
             book = Book.read(gson, null, c);
             readOnly = true;
         }
+        closeGallery();
+        review = false;
+        reviewSearch.setText("");
+        reviewType = "All suggestions";
+        busy.clear();
+        links = new Links();
+        if (host != null) {
+            String raw = host.read(profile, linkKey());
+            if (raw != null) {
+                try {
+                    Links data = gson.fromJson(raw, Links.class);
+                    if (data == null
+                            || data.names == null
+                            || data.pending == null
+                            || data.targets == null
+                            || data.saved == null) throw new IllegalArgumentException();
+                    links = data;
+                } catch (RuntimeException ex) {
+                    readOnly = true;
+                }
+            }
+            host.settings(book, profile != null && !readOnly, host.read(profile, "book0") != null);
+        }
         undo.clear();
-        folded.clear();
-        unfolded.clear();
+        sidebar.clear();
         scrolls.clear();
         selected.clear();
         bulk = false;
@@ -176,11 +268,24 @@ final class LibraryPanel extends PluginPanel {
                     suggestions += plan.upgrades + plan.wornUpgrades.size();
                 }
             }
-            if (suggestions > 0) notice = suggestions + " gear upgrades · see Tools";
+            if (suggestions > 0) notice = suggestions + " upgrade suggestions · Tools";
             if (before != book.prefs.values().stream().mapToInt(f -> f.fills.size()).sum()) save();
         }
-        if (!data.open && popup != null && popup.isShowing()) popup.dispose();
-        if (isShowing() || first) refresh();
+        if (data.open && !readOnly && installer != null) {
+            if (busy.isEmpty()
+                    && links.names.values().removeIf(name -> !data.tabs.contains(name))) {
+                links.saved.keySet().retainAll(links.names.keySet());
+                links.targets.keySet().retainAll(links.names.keySet());
+                saveLinks();
+            }
+            syncTabs(visit);
+            for (String id : new ArrayList<>(links.pending)) {
+                Pack pack = book.collection.get(id);
+                if (pack != null && !busy.contains(id)) addTab(pack);
+            }
+        }
+        publishOverlay();
+        if ((isShowing() || first) && !sidebar.editing()) refresh();
     }
 
     @Override
@@ -190,8 +295,29 @@ final class LibraryPanel extends PluginPanel {
 
     void dispose() {
         typing.stop();
-        if (popup != null) popup.dispose();
-        popup = null;
+        reviewTyping.stop();
+        closeGallery();
+    }
+
+    private String linkKey() {
+        return "tabs" + pages.indexOf(page);
+    }
+
+    private void saveLinks() {
+        if (host != null && !readOnly) host.write(profile, linkKey(), gson.toJson(links));
+    }
+
+    void settingsChanged() {
+        closeGallery();
+        if (host != null) host.settings(book, false, false);
+        publishOverlay();
+        shortcuts();
+        header();
+        refresh();
+    }
+
+    boolean savingTab() {
+        return !busy.isEmpty();
     }
 
     void mark() {
@@ -207,7 +333,9 @@ final class LibraryPanel extends PluginPanel {
     }
 
     void save() {
+        publishOverlay();
         shortcuts();
+        if (links.pending.removeIf(id -> !book.collection.containsKey(id))) saveLinks();
         if (host != null && !readOnly && profile != null)
             host.write(profile, "book" + pages.indexOf(page), gson.toJson(book));
     }
@@ -290,13 +418,13 @@ final class LibraryPanel extends PluginPanel {
         el.setMaximumSize(new Dimension(Integer.MAX_VALUE, h));
     }
 
-    private int listWidth() {
+    int listWidth() {
         // Include the scrollbar even when the list is short, so filtering cannot clip a row.
         return PANEL_WIDTH - 16 - scroll.getVerticalScrollBar().getPreferredSize().width;
     }
 
     /** Wrap by measured width and use Swing's actual HTML height, including LAF line spacing. */
-    private static void fit(JComponent target, String text, int width, int minHeight) {
+    static void fit(JComponent target, String text, int width, int minHeight) {
         Insets padding = target.getInsets();
         int room = width - padding.left - padding.right - 3;
         FontMetrics metrics = target.getFontMetrics(target.getFont());
@@ -336,7 +464,7 @@ final class LibraryPanel extends PluginPanel {
         lines.add(Tools.escape(text));
     }
 
-    private JLabel heading(String text, Color color, int size) {
+    JLabel heading(String text, Color color, int size) {
         JLabel l = label(text, color, size);
         fit(l, text, listWidth(), size + 7);
         return l;
@@ -397,11 +525,11 @@ final class LibraryPanel extends PluginPanel {
         top.setBorder(BorderFactory.createEmptyBorder(8, 8, 2, 8));
         JPanel title = new JPanel(new BorderLayout(6, 0));
         title.setOpaque(false);
-        title.add(label("Bank Tag Packs", gold, 16));
-        JButton settings = button("Settings", () -> Tools.settings(this));
-        settings.setPreferredSize(new Dimension(58, 25));
-        title.add(settings, BorderLayout.EAST);
-        bound(title, 28);
+        JLabel name = label("Bank Tag Packs", gold, 16);
+        name.setIcon(new ImageIcon(BankTagPacksPlugin.icon()));
+        name.setIconTextGap(7);
+        title.add(name);
+        bound(title, 30);
         addRow(top, title);
         JPanel tabs = new JPanel(new GridBagLayout());
         tabs.setOpaque(false);
@@ -421,7 +549,35 @@ final class LibraryPanel extends PluginPanel {
         }
         bound(tabs, 27);
         addRow(top, tabs);
-        if (detail == null) {
+        if (sidebar.open()) {
+            addRow(top, line(26, button("‹ Back", this::back), label(sidebar.screen, gold, 11)));
+        } else if (review) {
+            addRow(top, line(26, button("‹ Back", this::back), label("Bank review", gold, 12)));
+            reviewSearch.putClientProperty("JTextField.placeholderText", "Find an item");
+            reviewSearch.setFont(font(12, false));
+            bound(reviewSearch, 27);
+            addRow(top, reviewSearch);
+            addRow(
+                    top,
+                    select(
+                            new String[] {
+                                "All suggestions",
+                                "Part doses",
+                                "Low charges",
+                                "Spare equipment",
+                                "Storage",
+                                "Quest items",
+                                "Empty placeholders",
+                                "Outside my packs",
+                                "Untagged"
+                            },
+                            reviewType,
+                            value -> {
+                                reviewType = value;
+                                reviewLimit = 30;
+                                refresh(0);
+                            }));
+        } else if (detail == null) {
             JPanel find = new JPanel(new BorderLayout(3, 0));
             find.setOpaque(false);
             bound(find, 28);
@@ -435,9 +591,10 @@ final class LibraryPanel extends PluginPanel {
                                             && category.equals("All")
                                             && keyword.isEmpty()
                                             && budget == 0
+                                            && !advanced()
                                     ? "Filters"
                                     : "Filtered",
-                            () -> Tools.filters(this));
+                            () -> showPage("Filters"));
             filters.setPreferredSize(new Dimension(54, 26));
             find.add(filters, BorderLayout.EAST);
             addRow(top, find);
@@ -449,8 +606,11 @@ final class LibraryPanel extends PluginPanel {
                                 select(
                                         Scope.values(),
                                         book.scope,
-                                        s -> apply(() -> book.scope = s)),
-                                button("Open gallery", this::expand)));
+                                        s -> {
+                                            if (host == null) apply(() -> book.scope = s);
+                                            else host.scope(s);
+                                        }),
+                                button("Bank review", this::bankReview)));
             else if (tab == 3)
                 addRow(
                         top,
@@ -464,23 +624,35 @@ final class LibraryPanel extends PluginPanel {
                         line(
                                 26,
                                 button("Open gallery", this::expand),
-                                button("Bank review", () -> Tools.cleanup(this))));
+                                button("Bank review", this::bankReview)));
         } else
             addRow(
                     top,
                     line(
                             26,
                             button("‹ Back", this::back),
-                            button(
-                                    "Close tag",
-                                    () -> {
-                                        if (host != null) host.closeView();
-                                    })));
+                            button("Bank review", this::bankReview)));
         top.revalidate();
         top.repaint();
     }
 
+    boolean advanced() {
+        return !style.equals("Any style")
+                || !tier.equals("All tiers")
+                || !access.equals("Any access");
+    }
+
+    void showPage(String page) {
+        if (!sidebar.open()) panelScroll = scroll.getVerticalScrollBar().getValue();
+        sidebar.screen = page;
+        header();
+        refresh(0);
+    }
+
     void resetFilters() {
+        style = "Any style";
+        tier = "All tiers";
+        access = "Any access";
         filter = category = "All";
         keyword = "";
         budget = 0;
@@ -490,7 +662,10 @@ final class LibraryPanel extends PluginPanel {
     }
 
     void go(int i) {
-        if (detail == null) scrolls.put(tab, scroll.getVerticalScrollBar().getValue());
+        sidebar.clear();
+        closeGallery();
+        if (detail == null && !review) scrolls.put(tab, scroll.getVerticalScrollBar().getValue());
+        review = false;
         tab = i;
         detail = null;
         selected.clear();
@@ -500,15 +675,47 @@ final class LibraryPanel extends PluginPanel {
         refresh(scrolls.getOrDefault(tab, 0));
     }
 
+    void bankReview() {
+        sidebar.clear();
+        if (!review) reviewScroll = scroll.getVerticalScrollBar().getValue();
+        review = true;
+        reviewLimit = 30;
+        header();
+        refresh(0);
+    }
+
     void back() {
+        if (sidebar.open()) {
+            sidebar.clear();
+            header();
+            refresh(panelScroll);
+            return;
+        }
+        if (review) {
+            review = false;
+            header();
+            refresh(reviewScroll);
+            return;
+        }
         detail = null;
         header();
         refresh(detailScroll);
     }
 
     void inspect(Pack p) {
+        sidebar.clear();
+        String query = search.getText().trim();
+        if (!query.isEmpty()
+                && query.length() < 65
+                && !query.contains("<")
+                && (book.history.isEmpty() || !query.equals(book.history.get(0)))) {
+            remember(book.history, query, 8);
+            save();
+        }
+        closeGallery();
         if (detail == null) detailScroll = scroll.getVerticalScrollBar().getValue();
         detail = p.key;
+        restocking = false;
         header();
         refresh(0);
     }
@@ -529,15 +736,19 @@ final class LibraryPanel extends PluginPanel {
         if (readOnly) addRow(list, label("Profile error · read only", Color.ORANGE, 11));
         if (!book.broken.isEmpty())
             addRow(list, label("Check saved layout names", Color.ORANGE, 11));
-        if (detail != null && book.collection.containsKey(detail))
+        if (sidebar.open()) sidebar.draw(list);
+        else if (review) renderReview();
+        else if (detail != null && book.collection.containsKey(detail))
             showDetail(book.collection.get(detail));
         else renderList();
         String line =
                 book.enabled.size()
-                        + " enabled  ·  "
+                        + (book.enabled.size() == 1 ? " pack" : " packs")
+                        + "  ·  1.6.0  ·  "
                         + (stock.open
                                 ? "Bank open"
                                 : stock.known ? "Last bank visit" : "Visit a bank");
+        if (!links.pending.isEmpty()) line = links.pending.size() + " queued for next bank visit";
         message(
                 profile == null && host != null
                         ? "Log in to save your packs"
@@ -555,28 +766,52 @@ final class LibraryPanel extends PluginPanel {
             if (tab == 0
                     && (filter.equals("Hidden") ? !book.hidden.contains(p.key) : !book.visible(p)))
                 continue;
-            if (tab == 1 && !book.enabled.contains(p.key)) continue;
+            if (tab == 1 && !book.enabled.contains(p.key) && !links.pending.contains(p.key))
+                continue;
             if (tab == 2 && !book.favorites.contains(p.key)) continue;
             if (tab == 3 && !book.custom.contains(p.key) && book.pref(p).edit.isEmpty()) continue;
-            if (!category.equals("All") && !p.category.equals(category)) continue;
+            if (!Discovery.category(c, p, category) || !Discovery.style(c, p, style)) continue;
+            if (!tier.equals("All tiers") && !Sidebar.tier(p, tier)) continue;
             if (!term.isEmpty() && !p.matches(term) || !keyword.isEmpty() && !p.matches(keyword))
                 continue;
-            if (filter.equals("Disabled") && book.enabled.contains(p.key)
-                    || filter.equals("Enabled") && !book.enabled.contains(p.key)) continue;
+            if (filter.equals("Outside My packs") && book.enabled.contains(p.key)
+                    || filter.equals("In My packs") && !book.enabled.contains(p.key)) continue;
             if (filter.equals("Pinned") && !book.pinned.contains(p.key)) continue;
             if (filter.equals("Favorites") && !book.favorites.contains(p.key)) continue;
             if (filter.equals("Recent") && !book.recent.contains(p.key)) continue;
             if (filter.equals("Updated") && !changed(p)) continue;
-            if (filter.equals("Ready") || filter.equals("Upgrades") || budget > 0) {
+            if (filter.equals("Boss guides") && !Discovery.boss(c, p)) continue;
+            if (Set.of("Ready", "Almost ready", "Owned items", "Upgrades", "Tab changes")
+                            .contains(filter)
+                    || !access.equals("Any access")
+                    || budget > 0) {
                 if (!stock.known) continue;
                 Plan plan = planner.plan(p, book, stock);
                 if (filter.equals("Ready") && !plan.ready()) continue;
+                if (filter.equals("Almost ready") && !Discovery.almost(plan)
+                        || filter.equals("Owned items") && plan.found == 0
+                        || filter.equals("Tab changes") && !differs(p, plan)) continue;
+                if (access.equals("Levels and account") && !Discovery.eligible(plan)) continue;
+                if (access.equals("Free items owned")
+                        && (!plan.ready()
+                                || plan.rows.stream()
+                                        .anyMatch(
+                                                e ->
+                                                        !e.optional
+                                                                && stock.members.contains(e.item))))
+                    continue;
+                if (access.equals("Quest completed")
+                        && !stock.completed.contains(Discovery.QUESTS.get(p.activity))) continue;
+                if (access.equals("Quest unfinished")
+                        && !stock.unfinished.contains(Discovery.QUESTS.get(p.activity))) continue;
                 if (filter.equals("Upgrades") && plan.upgrades == 0 && plan.wornUpgrades.isEmpty())
                     continue;
                 if (budget > 0 && (plan.incompletePrice || plan.price > budget)) continue;
             }
             result.add(p);
         }
+        if (!term.isEmpty() && result.stream().anyMatch(p -> p.activity.equalsIgnoreCase(term)))
+            result.removeIf(p -> !p.activity.equalsIgnoreCase(term));
         if (filter.equals("Recent"))
             result.sort(Comparator.comparingInt(p -> book.recent.indexOf(p.key)));
         else if (tab != 1)
@@ -600,6 +835,91 @@ final class LibraryPanel extends PluginPanel {
         return c.all.containsKey(p.key)
                 && !book.pref(p).edit.isEmpty()
                 && !c.all.get(p.key).definition.equals(book.pref(p).base);
+    }
+
+    private static String groupFor(String suggestion) {
+        if (suggestion.startsWith("Untagged")) return "Untagged";
+        if (suggestion.startsWith("Part dose")) return "Part doses";
+        if (suggestion.startsWith("Low charges")) return "Low charges";
+        if (suggestion.startsWith("Multiple")) return "Spare equipment";
+        if (suggestion.startsWith("Quest")) return "Quest items";
+        if (suggestion.startsWith("Empty")) return "Empty placeholders";
+        if (suggestion.startsWith("Outside")) return "Outside my packs";
+        return "Storage";
+    }
+
+    private void renderReview() {
+        if (!stock.known) {
+            addRow(list, heading("Visit your bank to check your items.", dim, 12));
+            return;
+        }
+        javax.swing.table.DefaultTableModel model = Tools.observations(this);
+        String query = reviewSearch.getText().strip().toLowerCase(Locale.ROOT);
+        List<Integer> matches = new ArrayList<>();
+        for (int i = 0; i < model.getRowCount(); ++i) {
+            String type = groupFor((String) model.getValueAt(i, 2));
+            if (reviewType.equals("All suggestions") || reviewType.equals(type))
+                if (model.getValueAt(i, 0).toString().toLowerCase(Locale.ROOT).contains(query))
+                    matches.add(i);
+        }
+        matches.sort(
+                Comparator.comparingInt(
+                        i -> {
+                            String type = groupFor((String) model.getValueAt(i, 2));
+                            switch (type) {
+                                case "Outside my packs":
+                                    return 3;
+                                case "Quest items":
+                                    return 2;
+                                case "Storage":
+                                    return 1;
+                                default:
+                                    return 0;
+                            }
+                        }));
+        addRow(
+                list,
+                heading(
+                        matches.size()
+                                + (matches.size() == 1 ? " suggestion" : " suggestions")
+                                + (stock.open ? " · Bank open" : " · Last visit"),
+                        accent,
+                        12));
+        addRow(list, heading("Review only. Check each item before letting it go.", dim, 11));
+        if (matches.isEmpty()) addRow(list, heading("No items match this filter.", dim, 11));
+        for (int i : matches.subList(0, Math.min(matches.size(), reviewLimit))) {
+            JPanel card = box();
+            Object count = model.getValueAt(i, 1);
+            JLabel item = label(model.getValueAt(i, 0).toString(), ink, 12);
+            fit(item, item.getText() + (count == null ? "" : "  × " + count), listWidth() - 14, 18);
+            addRow(card, item);
+            String note = model.getValueAt(i, 2).toString();
+            JLabel reason = label(note, gold, 11);
+            reason.setFont(font(11, false));
+            fit(reason, note, listWidth() - 14, 16);
+            addRow(card, reason);
+            if (note.startsWith("Untagged"))
+                addRow(
+                        card,
+                        button(
+                                "Find layouts",
+                                () -> {
+                                    go(0);
+                                    search.setText(model.getValueAt(i, 0).toString());
+                                    typing.stop();
+                                    refresh(0);
+                                }));
+            addRow(list, card);
+        }
+        if (matches.size() > reviewLimit)
+            addRow(
+                    list,
+                    button(
+                            "Show more",
+                            () -> {
+                                reviewLimit += 30;
+                                refresh();
+                            }));
     }
 
     private void renderList() {
@@ -637,7 +957,7 @@ final class LibraryPanel extends PluginPanel {
                                         bulk = true;
                                         refresh();
                                     }),
-                            button("Tools", () -> Tools.menu(this)));
+                            button("Tools", () -> showPage("Tools")));
             actions.setPreferredSize(new Dimension(104, 23));
             toolbar.add(actions, BorderLayout.EAST);
             bound(toolbar, 23);
@@ -647,7 +967,16 @@ final class LibraryPanel extends PluginPanel {
             addRow(
                     list,
                     heading(
-                            filter.equals("Ready") && !stock.known
+                            !stock.known
+                                            && (Set.of(
+                                                                    "Ready",
+                                                                    "Almost ready",
+                                                                    "Owned items",
+                                                                    "Upgrades",
+                                                                    "Tab changes")
+                                                            .contains(filter)
+                                                    || !access.equals("Any access")
+                                                    || budget > 0)
                                     ? "Open a bank to check supplies."
                                     : "No matching layouts",
                             gold,
@@ -662,8 +991,36 @@ final class LibraryPanel extends PluginPanel {
                         && filter.equals("All")
                         && keyword.isEmpty()
                         && budget == 0
+                        && !advanced()
                         && !bulk;
+        if (tab == 0 && !bulk && !root && !filter.equals("Recent")) recommend(packs);
+        if (tab == 1 && !bulk && !filter.equals("Tab changes") && stock.known) {
+            long count =
+                    packs.stream()
+                            .filter(
+                                    p ->
+                                            links.saved.containsKey(p.key)
+                                                    && differs(p, planner.plan(p, book, stock)))
+                            .count();
+            if (count > 0)
+                addRow(
+                        list,
+                        button(
+                                "Review tab changes (" + count + ")",
+                                () -> {
+                                    filter = "Tab changes";
+                                    header();
+                                    refresh(0);
+                                }));
+        }
         Set<String> shortcuts = new HashSet<>();
+        if (root
+                && stock.known
+                && book.notifications
+                && !book.enabled.isEmpty()
+                && !upgradeList().isEmpty())
+            addRow(list, button("Review gear upgrades", () -> showPage("Upgrades")));
+        if (root && book.personalized && stock.known) forYou();
         if (root && !book.favorites.isEmpty()) {
             List<Pack> favorites =
                     book.favorites.stream()
@@ -693,6 +1050,20 @@ final class LibraryPanel extends PluginPanel {
             for (Pack p : recent)
                 addRow(list, packButton(p, p.label(), listWidth(), () -> inspect(p)));
         }
+        if (root
+                && book.prefs.keySet().stream()
+                        .map(book.collection::get)
+                        .filter(Objects::nonNull)
+                        .anyMatch(this::changed))
+            addRow(
+                    list,
+                    button(
+                            "Updated templates",
+                            () -> {
+                                filter = "Updated";
+                                header();
+                                refresh(0);
+                            }));
         if (root) addRow(list, label("CATEGORIES", dim, 10));
         Map<String, List<Pack>> groups = new TreeMap<>();
         for (Pack p : packs) {
@@ -703,13 +1074,19 @@ final class LibraryPanel extends PluginPanel {
         for (Map.Entry<String, List<Pack>> group : groups.entrySet()) {
             String name = group.getKey();
             if (!name.isEmpty()) {
-                boolean closed = tab == 1 ? folded.contains(name) : !unfolded.contains(name);
+                boolean closed =
+                        tab == 1
+                                ? book.foldedFolders.contains(name)
+                                : !book.expandedSections.contains(name);
                 String heading = (closed ? "▸  " : "▾  ") + name + "   " + group.getValue().size();
                 JButton folder =
                         button(
                                 heading,
                                 () -> {
-                                    toggle(tab == 1 ? folded : unfolded, name);
+                                    toggle(
+                                            tab == 1 ? book.foldedFolders : book.expandedSections,
+                                            name);
+                                    save();
                                     refresh();
                                 });
                 folder.setHorizontalAlignment(SwingConstants.LEFT);
@@ -739,7 +1116,7 @@ final class LibraryPanel extends PluginPanel {
                 if (variants.size() > 1 && root) {
                     Pack p = variants.get(0);
                     String id = "a:" + p.category + ":" + p.activity;
-                    boolean open = unfolded.contains(id);
+                    boolean open = book.expandedSections.contains(id);
                     JButton a =
                             packButton(
                                     p,
@@ -750,13 +1127,14 @@ final class LibraryPanel extends PluginPanel {
                                             + ")",
                                     listWidth(),
                                     () -> {
-                                        toggle(unfolded, id);
+                                        toggle(book.expandedSections, id);
+                                        save();
                                         refresh();
                                     });
                     a.setToolTipText(p.activity + " · " + variants.size() + " layouts");
                     addRow(list, a);
                     if (!open) continue;
-                    addRow(list, button("Enable recommended", () -> recommend(variants)));
+                    if (!bulk) recommend(variants);
                 }
                 for (Pack p : variants) {
                     if (++count > shown) {
@@ -770,7 +1148,6 @@ final class LibraryPanel extends PluginPanel {
                                         }));
                         return;
                     }
-                    boolean on = book.enabled.contains(p.key);
                     if (bulk) {
                         JButton check =
                                 packButton(
@@ -795,8 +1172,19 @@ final class LibraryPanel extends PluginPanel {
                     info.setBackground(tile);
                     if (book.favorites.contains(p.key)) info.setForeground(gold);
                     addRow(card, info);
+                    if (c.community.contains(p.key))
+                        addRow(card, label("REVIEWED COMMUNITY", accent, 10));
                     if (stock.known && book.showReady) {
                         Plan result = planner.plan(p, book, stock);
+                        if (differs(p, result))
+                            addRow(
+                                    card,
+                                    button(
+                                            "Review tab changes",
+                                            () -> {
+                                                inspect(p);
+                                                showPage("Tab update");
+                                            }));
                         addRow(
                                 card,
                                 label(
@@ -807,19 +1195,207 @@ final class LibraryPanel extends PluginPanel {
                                         result.upgrades > 0 ? gold : dim,
                                         11));
                     }
-                    addRow(
-                            card,
-                            line(
-                                    24,
-                                    button(on ? "Disable" : "Enable", () -> togglePack(p)),
-                                    primary(on ? "Open" : "Use once", () -> open(p)),
-                                    button(
-                                            book.favorites.contains(p.key) ? "★" : "☆",
-                                            () -> apply(() -> toggle(book.favorites, p.key)))));
+                    addRow(card, tabAction(p));
                     addRow(list, card);
                 }
             }
         }
+    }
+
+    Map<Integer, List<Pack>> upgradeList() {
+        Map<Integer, List<Pack>> groups = new LinkedHashMap<>();
+        if (!stock.known) return groups;
+        for (String key : book.enabled) {
+            Pack p = book.collection.get(key);
+            if (p == null || !book.active(p)) continue;
+            Plan plan = planner.plan(p, book, stock);
+            Set<Integer> ids = new LinkedHashSet<>(plan.wornUpgrades.values());
+            for (Entry e : plan.rows) if (e.upgrade > 0) ids.add(e.upgrade);
+            for (int id : ids) groups.computeIfAbsent(id, x -> new ArrayList<>()).add(p);
+        }
+        return groups;
+    }
+
+    private void publishOverlay() {
+        if (host == null) return;
+        PackOverlay.Snapshot snapshot = null;
+        if (stock.open && stock.activeTag != null && book.indicators)
+            for (Map.Entry<String, String> link : links.names.entrySet()) {
+                if (!stock.activeTag.equals(link.getValue())) continue;
+                Pack p = book.collection.get(link.getKey());
+                if (p != null && book.active(p))
+                    snapshot =
+                            PackOverlay.snapshot(
+                                    link.getValue(),
+                                    links.saved.get(p.key),
+                                    links.targets.get(p.key),
+                                    planner.plan(p, book, stock),
+                                    book,
+                                    book.pref(p),
+                                    stock,
+                                    c);
+                break;
+            }
+        host.markers(snapshot);
+    }
+
+    private final Set<String> pausedSync = new HashSet<>();
+
+    private void syncTabs(boolean visit) {
+        if (visit) pausedSync.clear();
+        if (book.sync == Sync.Manual || !stock.open || host == null || profile == null) return;
+        Book owner = book;
+        int notices = 0;
+        for (Map.Entry<String, String> link : new ArrayList<>(links.names.entrySet())) {
+            Pack p = book.collection.get(link.getKey());
+            if (p == null || !book.active(p) || busy.contains(p.key) || pausedSync.contains(p.key))
+                continue;
+            int[] saved = links.saved.get(p.key);
+            if (saved == null) continue;
+            Plan plan = planner.plan(p, owner, stock);
+            if (!SmartBank.newlyAvailable(saved, plan)) continue;
+            notices++;
+            if (owner.sync != Sync.FillEmpty || sidebar.screen.equals("Tab update")) continue;
+            int[] next = SmartBank.fill(saved, links.targets.get(p.key), plan, stock);
+            if (next == null) continue;
+            String name = link.getValue();
+            busy.add(p.key);
+            host.fill(
+                    this,
+                    owner,
+                    profile,
+                    stock,
+                    name,
+                    saved,
+                    next,
+                    (ok, message) -> {
+                        if (owner != book) return;
+                        busy.remove(p.key);
+                        if (ok
+                                && name.equals(links.names.get(p.key))
+                                && Arrays.equals(saved, links.saved.get(p.key))) {
+                            links.saved.put(p.key, next.clone());
+                            saveLinks();
+                            publishOverlay();
+                        } else if (!ok) pausedSync.add(p.key);
+                        if (sidebar.editing()) message(message);
+                        else {
+                            notice = message;
+                            refresh();
+                        }
+                    });
+        }
+        if (notices > 0 && visit && notice.isEmpty())
+            notice = notices + (notices == 1 ? " tab has" : " tabs have") + " new items · My packs";
+    }
+
+    private void forYou() {
+        JButton header =
+                button(
+                        (book.recommendationsOpen ? "▾  " : "▸  ") + "For you",
+                        () -> {
+                            book.recommendationsOpen = !book.recommendationsOpen;
+                            save();
+                            refresh();
+                        });
+        header.setForeground(accent);
+        header.setHorizontalAlignment(SwingConstants.LEFT);
+        addRow(list, header);
+        if (!book.recommendationsOpen) return;
+        List<SmartBank.Match> picks = SmartBank.shortlist(c, planner, book, stock, links);
+        if (picks.isEmpty()) {
+            addRow(list, heading("Ready setups and saved pack updates appear here.", dim, 11));
+            return;
+        }
+        for (SmartBank.Match pick : picks) {
+            Pack p = pick.pack;
+            JButton item = packButton(p, p.label(), listWidth(), () -> inspect(p));
+            addRow(list, item);
+            JPanel row = new JPanel(new BorderLayout(3, 0));
+            row.setOpaque(false);
+            JLabel note = label(pick.caption, dim, 10);
+            fit(note, pick.caption, listWidth() - 73, 23);
+            row.add(note);
+            JButton action = tabAction(p);
+            if (links.names.containsKey(p.key) && pick.caption.equals("Tab update available"))
+                action =
+                        button(
+                                "Review",
+                                () -> {
+                                    inspect(p);
+                                    showPage("Tab update");
+                                });
+            action.setPreferredSize(new Dimension(69, 23));
+            row.add(action, BorderLayout.EAST);
+            bound(row, Math.max(23, note.getPreferredSize().height));
+            addRow(list, row);
+        }
+    }
+
+    void recommend(List<Pack> variants) {
+        if (!variants.isEmpty() && variants.stream().allMatch(p -> p.activity.equals("Barrows")))
+            variants.sort(
+                    Comparator.comparingInt(
+                            p ->
+                                    p.key.equals("b-barrows-iron")
+                                            ? 0
+                                            : p.key.equals("b-barrows-max") ? 1 : 2));
+        Pack best = Discovery.pick(variants, planner, book, stock);
+        if (best == null || !book.showReady) return;
+        variants.remove(best);
+        variants.add(0, best);
+        addRow(
+                list,
+                label("BEST MATCH  ·  " + (stock.open ? "BANK OPEN" : "LAST VISIT"), accent, 10));
+    }
+
+    boolean differs(Pack p, Plan plan) {
+        int[] previous = links.saved.get(p.key);
+        return stock.known
+                && links.names.containsKey(p.key)
+                && previous != null
+                && !plan.grid.isEmpty()
+                && !Arrays.equals(previous, NativeTabs.positions(plan));
+    }
+
+    void approveChange(Pack p, int[] before, int[] after) {
+        if (readOnly || host == null || !stock.open || profile == null || savingTab()) return;
+        String name = links.names.get(p.key);
+        if (name == null
+                || before == null
+                || !Arrays.equals(before, links.saved.get(p.key))
+                || !Arrays.equals(after, NativeTabs.positions(planner.plan(p, book, stock)))) {
+            notice = "The pack changed. Review it again.";
+            refresh(0);
+            return;
+        }
+        Book owner = book;
+        int[] goals = SmartBank.targets(planner.plan(p, book, stock));
+        busy.add(p.key);
+        refresh(0);
+        host.request(
+                this,
+                owner,
+                profile,
+                name,
+                p.label(),
+                p.icon(),
+                after,
+                before,
+                (done, text) -> {
+                    if (owner != book) return;
+                    busy.remove(p.key);
+                    if (done != null) {
+                        links.saved.put(p.key, after.clone());
+                        links.targets.put(p.key, goals);
+                        publishOverlay();
+                        saveLinks();
+                        sidebar.clear();
+                        header();
+                    }
+                    notice = text;
+                    refresh(0);
+                });
     }
 
     private JButton packButton(Pack p, String text, int width, Runnable action) {
@@ -851,103 +1427,139 @@ final class LibraryPanel extends PluginPanel {
         return btn;
     }
 
-    private void recommend(List<Pack> variants) {
-        Pack best =
-                variants.stream()
-                        .max(
-                                Comparator.comparingDouble(
-                                        p -> {
-                                            Plan candidate = planner.plan(p, book, stock);
-                                            return candidate.required == 0 || !candidate.fits()
-                                                    ? -1.0
-                                                    : (double) candidate.ready / candidate.required
-                                                            - (double) p.scope / 100;
-                                        }))
-                        .orElse(variants.get(0));
-        apply(
-                () -> {
-                    book.enable(best, true);
-                    planner.baseline(best, book, stock);
-                });
-        inspect(best);
-    }
-
-    void togglePack(Pack p) {
-        apply(
-                () -> {
-                    boolean on = !book.enabled.contains(p.key);
-                    book.enable(p, on);
-                    if (on) planner.baseline(p, book, stock);
-                    else if (host != null) host.closeView();
-                });
+    private JButton tabAction(Pack p) {
+        boolean added = links.names.containsKey(p.key);
+        boolean pending = links.pending.contains(p.key);
+        boolean saving = busy.contains(p.key);
+        String text =
+                saving ? "Adding…" : pending ? "Cancel queued tab" : added ? "View tab" : "Add";
+        JButton action =
+                added || pending
+                        ? button(text, () -> tabClick(p))
+                        : primary(text, () -> tabClick(p));
+        action.setEnabled(!saving && !readOnly && (host == null || profile != null));
+        action.setToolTipText(
+                pending
+                        ? "Cancel adding this tab at your next visit"
+                        : added
+                                ? "Show " + links.names.get(p.key) + " in Bank Tags"
+                                : stock.open
+                                        ? "Save a tab on the left of your bank"
+                                        : "Add this tab when you next open the bank");
+        return action;
     }
 
     void openKey(String id) {
         Pack p = book.collection.get(id);
-        if (p != null && book.active(p)) open(p);
+        if (p != null && book.active(p)) tabClick(p);
     }
 
-    void open(Pack p) {
-        if (!stock.open) {
-            inspect(p);
-            message("Open your bank to use this pack");
+    void tabClick(Pack p) {
+        if (readOnly || busy.contains(p.key) || installer == null) return;
+        if (links.pending.remove(p.key)) {
+            saveLinks();
+            notice = "Queued tab cancelled";
+            refresh();
+        } else if (stock.open) addTab(p);
+        else if (links.names.containsKey(p.key)) message("Visit your bank to view this tab.");
+        else {
+            links.pending.add(p.key);
+            saveLinks();
+            notice = "Queued for your next bank visit";
+            refresh();
+        }
+    }
+
+    private void addTab(Pack p) {
+        if (installer == null || !busy.add(p.key)) return;
+        Book owner = book;
+        String linked = links.names.get(p.key);
+        Plan plan = planner.plan(p, book, stock);
+        int[] cells = NativeTabs.positions(plan);
+        int[] goals = SmartBank.targets(plan);
+        int icon = book.pref(p).icon > 0 ? book.pref(p).icon : p.icon();
+        if (linked == null && plan.grid.isEmpty()) {
+            boolean queued = links.pending.contains(p.key);
+            finishTab(p, null, "No matching items in this bank");
+            if (detail == null && !review && !sidebar.open() && !queued && isShowing()) {
+                inspect(p);
+                message("No match. See suggested items below.");
+            }
             return;
         }
-        if (book.muted.contains(book.folder(p))) {
-            message("This folder is paused");
-            return;
-        }
-        boolean enabled = book.enabled.contains(p.key);
-        if (enabled) planner.baseline(p, book, stock);
-        Plan result = planner.plan(p, book, stock);
-        boolean strict = book.mode(p) != Mode.Complete;
-        int[] grid = result.layout(!strict, stock);
-        if (Arrays.stream(grid).noneMatch(i -> i > 0)) {
-            inspect(p);
-            message("No matching items in this bank");
-            return;
-        }
-        if (popup != null) popup.dispose();
-        // Keep reserved cells available for redeposits while Bank Tags is open.
-        if (host != null)
-            host.open(profile, p.key, result.layout(true, stock), strict, result.bankThresholds());
-        if (book.recentCount > 0 || enabled) {
-            remember(book.recent, p.key, book.recentCount);
+        refresh();
+        installer.install(
+                this,
+                owner,
+                profile,
+                linked,
+                p.label(),
+                icon,
+                cells,
+                (name, text) -> {
+                    if (book == owner) {
+                        if (name != null && !name.equals(linked)) {
+                            links.saved.put(p.key, cells.clone());
+                            links.targets.put(p.key, goals);
+                        }
+                        finishTab(p, name, text);
+                    }
+                });
+    }
+
+    private void finishTab(Pack p, String name, String text) {
+        busy.remove(p.key);
+        links.pending.remove(p.key);
+        if (name != null) {
+            links.names.put(p.key, name);
+            book.visits.merge(p.key, 1, (a, b) -> Math.min(a, 9999) + 1);
+            book.enable(p, true);
+            if (book.recentCount > 0) remember(book.recent, p.key, book.recentCount);
+            planner.baseline(p, book, stock);
             save();
         }
-        inspect(p);
-        message(enabled ? "Pack open" : "Temporary view · no tag saved");
+        saveLinks();
+        notice = text;
+        refresh();
     }
 
     private void showDetail(Pack p) {
-        boolean enabled = book.enabled.contains(p.key);
         Plan plan = planner.plan(p, book, stock);
         Pref pref = book.pref(p);
         addRow(list, heading(p.activity, gold, 15));
         addRow(list, heading(p.title, ink, 12));
+        if (p.key.equals("b-barrows-iron"))
+            addRow(
+                    list,
+                    heading(
+                            "Wind Bolt uses chaos runes with a staff of air. Bring a spade. Check"
+                                + " your route and prayers.",
+                            dim,
+                            11));
+        if (p.key.equals("b-barrows-max"))
+            addRow(
+                    list,
+                    heading(
+                            "Fixed Shadow setup. Check charges and switch off the two-handed staff"
+                                + " to use the hilt.",
+                            dim,
+                            11));
+        addRow(list, tabAction(p));
+        if (differs(p, plan))
+            addRow(list, button("Review tab changes", () -> showPage("Tab update")));
+        if (links.names.containsKey(p.key) && !links.saved.containsKey(p.key))
+            addRow(
+                    list,
+                    heading(
+                            "Earlier tab protected. Duplicate this pack to install changes.",
+                            dim,
+                            11));
         addRow(
                 list,
                 line(
-                        26,
-                        primary(enabled ? "Open" : "Use once", () -> open(p)),
-                        button(enabled ? "Disable" : "Enable", () -> togglePack(p)),
-                        button("Edit", () -> Tools.editor(this, p, false))));
-        addRow(
-                list,
-                line(
-                        24,
-                        button(
-                                book.favorites.contains(p.key) ? "★ Saved" : "☆ Save",
-                                () -> apply(() -> toggle(book.favorites, p.key))),
-                        button(
-                                book.pinned.contains(p.key) ? "Unpin" : "Pin",
-                                () ->
-                                        apply(
-                                                () -> {
-                                                    book.enable(p, true);
-                                                    toggle(book.pinned, p.key);
-                                                })),
-                        button("More", () -> Tools.packMenu(this, p))));
+                        25,
+                        button("Edit", () -> Tools.editor(this, p, false)),
+                        button("More", () -> showPage("Options"))));
         JPanel selectors = new JPanel(new BorderLayout(4, 0));
         selectors.setOpaque(false);
         JComboBox<Mode> modePicker =
@@ -1000,22 +1612,38 @@ final class LibraryPanel extends PluginPanel {
         String reminders = restock.reminders(c);
         if (!reminders.isEmpty()) addRow(list, heading(reminders, gold, 11));
         if (!plan.wornUpgrades.isEmpty() && (book.notifications || filter.equals("Upgrades")))
-            addRow(list, button("Owned gear upgrades", () -> Tools.wornUpgrades(this, plan)));
+            addRow(list, button("Owned gear upgrades", () -> showPage("Worn gear")));
         if (plan.upgrades > 0 && (book.notifications || filter.equals("Upgrades")))
             addRow(
                     list,
-                    primary(
-                            plan.upgrades + " upgrades to review",
-                            () -> Tools.review(this, p, plan)));
+                    primary(plan.upgrades + " upgrades to review", () -> showPage("Upgrades")));
         int patches = Farming.patches(p, pref);
         String trips = "Plan " + plan.trips + (plan.trips == 1 ? " trip" : " trips");
         if (patches > 0) trips = patches + (patches == 1 ? " patch" : " patches");
-        JButton prepare = button(trips, () -> Tools.tripPlan(this, p, plan));
+        JButton prepare = button(trips, () -> showPage("Trip plan"));
         prepare.setToolTipText(
                 "Plan supplies for multiple trips"
                         + (patches > 0 ? " and choose patch count" : ""));
         addRow(list, line(25, prepare, button("Compare", () -> Comparison.show(this, List.of(p)))));
-        addRow(list, button("Preview layout  ·  Restock", () -> Tools.preview(this, p)));
+        if (!plan.reserves.isEmpty())
+            addRow(list, heading("Supply reserves excluded from trip totals", dim, 11));
+        if (!plan.grid.isEmpty()) addRow(list, InlineLayout.grid(this, p, plan));
+        if (Discovery.boss(c, p))
+            addRow(
+                    list,
+                    line(
+                            25,
+                            button("Restock", () -> InlineLayout.toggleRestock(this)),
+                            button("Gear idea", () -> showPage("Gear idea"))));
+        else addRow(list, button("Restock", () -> InlineLayout.toggleRestock(this)));
+        if (!book.revisions.getOrDefault(p.key, List.of()).isEmpty())
+            addRow(list, button("Version history", () -> showPage("History")));
+        net.runelite.api.Quest quest = Discovery.QUESTS.get(p.activity);
+        if (quest != null && stock.unfinished.contains(quest))
+            addRow(list, heading("Check access · " + quest.getName() + " unfinished", gold, 11));
+        for (String warning : Discovery.warnings(c, plan, stock))
+            addRow(list, heading(warning, gold, 11));
+        if (restocking) InlineLayout.restock(this, list, plan, restock);
         boolean empty = plan.grid.isEmpty();
         if (empty)
             addRow(
@@ -1024,6 +1652,8 @@ final class LibraryPanel extends PluginPanel {
                             stock.known ? "No matching bank items" : "Open a bank to match items",
                             dim,
                             11));
+        if (empty && book.mode(p) != Mode.Complete)
+            addRow(list, button("See suggested items", () -> showPage("Suggested")));
         addRow(list, label("TRIP CHECKLIST", gold, 10));
         Map<Entry, GridStyle> colors = GridStyle.classify(c, plan);
         String group = "";
@@ -1088,33 +1718,39 @@ final class LibraryPanel extends PluginPanel {
     }
 
     void expand() {
-        if (popup != null) popup.dispose();
-        popup =
-                new JDialog(
-                        SwingUtilities.getWindowAncestor(this),
-                        "Bank Tag Packs   /   " + page,
-                        Dialog.ModalityType.MODELESS);
-        popup.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        popup.setContentPane(gallery());
-        popup.setSize(712, 516);
-        popup.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));
-        popup.setVisible(true);
+        if (galleryView != null) return;
+        top.setVisible(false);
+        remove(scroll);
+        galleryView = gallery();
+        add(galleryView, BorderLayout.CENTER);
+        revalidate();
+        repaint();
+    }
+
+    private void closeGallery() {
+        if (galleryView == null) return;
+        remove(galleryView);
+        galleryView = null;
+        top.setVisible(true);
+        add(scroll, BorderLayout.CENTER);
+        revalidate();
+        repaint();
     }
 
     JPanel gallery() {
         JPanel main = new JPanel(new BorderLayout(0, 9));
         main.setBackground(bg);
-        main.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        main.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         JPanel results = column();
         JScrollPane scroller = new JScrollPane(results);
         scroller.getViewport().setBackground(bg);
         scroller.getVerticalScrollBar().setUnitIncrement(30);
         main.add(scroller);
         JTextField find = new JTextField();
-        find.putClientProperty("JTextField.placeholderText", "Find an enabled pack");
+        find.putClientProperty("JTextField.placeholderText", "Find a pack");
         JComboBox<String> source =
                 new JComboBox<>(
-                        new String[] {"Enabled", "Pinned", "Favorites", "Recent", "Browse"});
+                        new String[] {"In My packs", "Pinned", "Favorites", "Recent", "Browse"});
         if (book.enabled.isEmpty()) source.setSelectedIndex(4);
         Set<String> closed = new HashSet<>();
         Runnable draw =
@@ -1137,7 +1773,7 @@ final class LibraryPanel extends PluginPanel {
                     if (folders.isEmpty())
                         addRow(
                                 results,
-                                label(
+                                heading(
                                         "No packs found. Choose Browse to explore the catalog.",
                                         dim,
                                         13));
@@ -1160,84 +1796,57 @@ final class LibraryPanel extends PluginPanel {
                                             toggle(closed, name);
                                             source.setSelectedItem(source.getSelectedItem());
                                         });
+                        fit(group, group.getText(), listWidth() - 4, 26);
                         group.setBackground(tile);
                         group.setHorizontalAlignment(SwingConstants.LEFT);
                         group.setForeground(
                                 new Color(book.colors.getOrDefault(name, gold.getRGB())));
                         addRow(results, group);
                         if (shut) continue;
-                        int width =
-                                book.gallery == Gallery.Detailed
-                                        ? 2
-                                        : book.gallery == Gallery.Classic ? 3 : 4;
-                        int cellWidth = (GALLERY_WIDTH - (width - 1) * 6) / width;
-                        JPanel row = null;
-                        int at = 0;
-                        int height = 0;
                         for (Pack p : section.getValue()) {
-                            if (at++ % width == 0) {
-                                row = new JPanel(new GridLayout(1, width, 6, 0));
-                                row.setOpaque(false);
-                                height =
-                                        book.gallery == Gallery.Compact
-                                                ? 30
-                                                : book.gallery == Gallery.Classic ? 44 : 62;
-                                addRow(results, row);
-                            }
                             String caption = p.label();
                             if (book.gallery == Gallery.Detailed)
                                 caption +=
                                         "\n"
                                                 + (stock.known
                                                         ? planner.plan(p, book, stock).summary()
-                                                        : "Preview");
+                                                        : "View details");
                             JButton cell =
-                                    packButton(
-                                            p,
-                                            caption,
-                                            cellWidth,
-                                            () -> {
-                                                if (popup != null) popup.dispose();
-                                                if (stock.open) open(p);
-                                                else Tools.preview(this, p);
-                                            });
+                                    packButton(p, caption, listWidth() - 4, () -> inspect(p));
+                            if (book.gallery == Gallery.Compact) {
+                                cell.setFont(font(10, false));
+                                fit(cell, caption, listWidth() - book.iconSize - 10, 24);
+                            }
                             cell.setActionCommand(p.label());
                             if (book.favorites.contains(p.key)) cell.setForeground(gold);
-                            height = Math.max(height, cell.getPreferredSize().height);
-                            bound(row, height);
-                            row.setPreferredSize(new Dimension(GALLERY_WIDTH, height));
-                            row.add(cell);
+                            addRow(results, cell);
                         }
-                        if (row != null)
-                            while (row.getComponentCount() < width) row.add(new JLabel());
                     }
                     results.revalidate();
                     results.repaint();
                 };
         watch(find, draw);
         source.addActionListener(e -> draw.run());
-        JPanel nav =
+        JPanel nav = column();
+        addRow(nav, line(29, button("‹ Back", this::closeGallery), label("Gallery", gold, 13)));
+        bound(find, 28);
+        addRow(nav, find);
+        source.setFont(font(11, false));
+        addRow(
+                nav,
                 line(
-                        32,
-                        find,
+                        27,
                         source,
                         select(
                                 Gallery.values(),
                                 book.gallery,
                                 g -> {
                                     book.gallery = g;
+                                    if (host != null) host.gallery(g);
                                     save();
                                     draw.run();
-                                }));
+                                })));
         main.add(nav, BorderLayout.NORTH);
-        main.add(
-                label(
-                        stock.open
-                                ? "Select a pack to open it in the bank."
-                                : "Preview mode · Open your bank to use a layout.",
-                        dim,
-                        12),
-                BorderLayout.SOUTH);
         draw.run();
         return main;
     }

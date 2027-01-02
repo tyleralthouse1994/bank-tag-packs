@@ -58,7 +58,17 @@ final class Catalog {
             definition = f[6];
             slots = List.copyOf(list);
             index =
-                    (category + " " + activity + " " + title + " " + keywords + " " + search)
+                    (category
+                                    + " "
+                                    + activity
+                                    + " "
+                                    + title
+                                    + " "
+                                    + keywords
+                                    + " "
+                                    + search
+                                    + " "
+                                    + Discovery.aliases(activity, category))
                             .toLowerCase(Locale.ROOT);
         }
 
@@ -78,6 +88,8 @@ final class Catalog {
         }
     }
 
+    final Map<String, Discovery.Guide> guides = new LinkedHashMap<>();
+    final Set<String> community = new HashSet<>();
     final Map<Integer, GridStyle.Rule> combatStyles = new HashMap<>();
     final Map<String, Pack> all = new LinkedHashMap<>();
     final Map<Integer, String> names = new HashMap<>();
@@ -140,6 +152,20 @@ final class Catalog {
                             requirements.put(id(fields[0]), Map.copyOf(skills)) == null,
                             "Duplicate skill rule");
                 });
+        lines(
+                "boss-guides.tsv",
+                line -> {
+                    String[] f = line.split("\t", -1);
+                    require(
+                            f.length == 5
+                                    && f[3].startsWith("https://oldschool.runescape.wiki/w/")
+                                    && f[4].matches("[0-9]+"),
+                            "Invalid wiki reference");
+                    require(
+                            guides.put(f[0], new Discovery.Guide(id(f[1]), f[2], f[3], f[4]))
+                                    == null,
+                            "Duplicate guide");
+                });
         // Keep explicitly requested forms exact. A generic name may accept a usable equivalent.
         Pattern barrows =
                 Pattern.compile(
@@ -191,6 +217,7 @@ final class Catalog {
                                         && f[0].matches("[a-z0-9_-]+")
                                         && f[1].matches("[123]"),
                                 "Invalid row");
+                        if (file.equals("community.tsv")) community.add(f[0]);
                         require(all.putIfAbsent(f[0], parse(f)) == null, "Duplicate pack " + f[0]);
                     });
         }

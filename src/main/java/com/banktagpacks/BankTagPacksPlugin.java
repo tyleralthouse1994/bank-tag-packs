@@ -1,6 +1,7 @@
 package com.banktagpacks;
 
 import com.google.gson.Gson;
+import com.google.inject.Provides;
 
 import net.runelite.api.Client;
 import net.runelite.api.EnumComposition;
@@ -9,10 +10,10 @@ import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
-import net.runelite.api.Menu;
 import net.runelite.api.MenuAction;
 import net.runelite.api.ParamID;
-import net.runelite.api.ScriptID;
+import net.runelite.api.Quest;
+import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.InterfaceID;
@@ -26,6 +27,7 @@ import net.runelite.api.widgets.WidgetType;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.ItemEquipmentStats;
 import net.runelite.client.game.ItemManager;
@@ -36,20 +38,21 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.banktags.BankTagsPlugin;
 import net.runelite.client.plugins.banktags.BankTagsService;
 import net.runelite.client.plugins.banktags.TagManager;
-import net.runelite.client.plugins.banktags.tabs.Layout;
 import net.runelite.client.plugins.banktags.tabs.LayoutManager;
+import net.runelite.client.plugins.banktags.tabs.TabManager;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.util.ImageUtil;
+import net.runelite.client.util.Text;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.BiConsumer;
 
 import javax.inject.Inject;
 import javax.swing.*;
@@ -72,6 +75,19 @@ public final class BankTagPacksPlugin extends Plugin {
     @Inject private LayoutManager layouts;
     @Inject private ScheduledExecutorService executor;
     @Inject private Gson gson;
+    @Inject private BankTagPacksConfig preferences;
+    @Inject private TabManager tabs;
+    @Inject private net.runelite.client.ui.overlay.OverlayManager overlayManager;
+    @Inject private PackOverlay marks;
+
+    void markers(PackOverlay.Snapshot snapshot) {
+        marks.state = snapshot;
+    }
+
+    @Provides
+    BankTagPacksConfig provideConfig(ConfigManager manager) {
+        return manager.getConfig(BankTagPacksConfig.class);
+    }
 
     private volatile LibraryPanel panel;
     private volatile Set<Integer> gearIds = Collections.emptySet();
@@ -79,11 +95,7 @@ public final class BankTagPacksPlugin extends Plugin {
     private NavigationButton navigation;
     private volatile Map<String, String> pins = Collections.emptyMap();
     private volatile boolean showChest = true;
-    private boolean dirty;
-    private String tag;
-    private Layout active;
-    private int[] slots;
-    private int[] thresholds;
+    private boolean dirty, tagsDirty;
     private static final int[] RUNE_TYPES = {
         VarbitID.RUNE_POUCH_TYPE_1,
         VarbitID.RUNE_POUCH_TYPE_2,
@@ -96,13 +108,12 @@ public final class BankTagPacksPlugin extends Plugin {
         VarbitID.RUNE_POUCH_QUANTITY_3,
         VarbitID.RUNE_POUCH_QUANTITY_4
     };
-    private boolean bankOnly;
-    private final Set<Integer> filter = new HashSet<>();
     private Widget chest;
     private Planner.Stock previous = new Planner.Stock();
 
     @Override
     protected void startUp() {
+        overlayManager.add(marks);
         int epoch = ++generation;
         executor.execute(
                 () -> {
@@ -110,6 +121,7 @@ public final class BankTagPacksPlugin extends Plugin {
                         Catalog catalog = new Catalog();
                         Planner planner = new Planner(catalog);
                         Set<Integer> gear = new HashSet<>();
+                        catalog.guides.values().forEach(g -> gear.add(g.gear));
                         for (Catalog.Pack pack : catalog.all.values())
                             for (Catalog.Slot slot : pack.slots)
                                 if (slot.gear()) gear.addAll(slot.choices);
@@ -129,6 +141,7 @@ public final class BankTagPacksPlugin extends Plugin {
                                                     .build();
                                     toolbar.addNavigation(navigation);
                                     view.profile(config.getRSProfileKey());
+                                    view.settingsChanged();
                                     thread.invokeLater(() -> dirty = true);
                                 });
                     } catch (IOException ex) {
@@ -140,6 +153,8 @@ public final class BankTagPacksPlugin extends Plugin {
     @Override
     protected void shutDown() {
         ++generation;
+        overlayManager.remove(marks);
+        marks.state = null;
         LibraryPanel view = panel;
         panel = null;
         if (navigation != null) toolbar.removeNavigation(navigation);
@@ -147,30 +162,46 @@ public final class BankTagPacksPlugin extends Plugin {
         if (view != null) SwingUtilities.invokeLater(view::dispose);
         thread.invokeLater(
                 () -> {
-                    release(true);
                     removeChest();
                     previous = new Planner.Stock();
                     pins = Collections.emptyMap();
                 });
     }
 
-    private static BufferedImage icon() {
-        BufferedImage image = new BufferedImage(18, 18, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = image.createGraphics();
-        g.setColor(new Color(0x211811));
-        g.fillRoundRect(0, 2, 18, 15, 5, 5);
-        g.setColor(new Color(0xebba65));
-        g.fillRoundRect(1, 3, 16, 13, 4, 4);
-        g.setColor(new Color(0x784326));
-        g.fillRect(3, 5, 12, 9);
-        g.setColor(new Color(0x35271e));
-        g.fillRect(1, 8, 16, 2);
-        g.setColor(new Color(0xffdc83));
-        g.fillRect(7, 7, 4, 5);
-        g.setColor(new Color(0x422e1e));
-        g.fillRect(8, 8, 2, 2);
-        g.dispose();
-        return image;
+    static BufferedImage icon() {
+        return ImageUtil.loadImageResource(BankTagPacksPlugin.class, "toolbar.png");
+    }
+
+    void settings(Book book, boolean firstLoad, boolean existing) {
+        if (firstLoad) Preferences.migrate(config, book, existing);
+        Preferences.load(book, preferences);
+    }
+
+    void gallery(Book.Gallery gallery) {
+        config.setConfiguration(GROUP, "gallery", gallery);
+    }
+
+    void scope(Book.Scope scope) {
+        config.setConfiguration(GROUP, "scope", scope);
+    }
+
+    @Subscribe
+    public void onConfigChanged(ConfigChanged e) {
+        if (BankTagsPlugin.CONFIG_GROUP.equals(e.getGroup())
+                && (BankTagsPlugin.TAG_TABS_CONFIG.equals(e.getKey())
+                        || e.getKey().startsWith("item_"))) {
+            thread.invokeLater(
+                    () -> {
+                        dirty = true;
+                        tagsDirty = true;
+                    });
+        }
+        if (!GROUP.equals(e.getGroup()) || e.getProfile() != null || "migrated".equals(e.getKey()))
+            return;
+        SwingUtilities.invokeLater(
+                () -> {
+                    if (panel != null) panel.settingsChanged();
+                });
     }
 
     void picture(JLabel label, int item) {
@@ -213,7 +244,7 @@ public final class BankTagPacksPlugin extends Plugin {
         if (root == null) return;
         if (chest != null && root.getChild(chest.getIndex()) == chest) return;
         chest = root.createChild(-1, WidgetType.GRAPHIC);
-        chest.setOriginalWidth(25).setOriginalHeight(22).setOriginalX(59).setOriginalY(3);
+        chest.setOriginalWidth(20).setOriginalHeight(18).setOriginalX(42).setOriginalY(5);
         chest.setItemId(ItemID.PATTERN_FRUIT_BLAST_DUMMY).setItemQuantity(-1).setBorderType(1);
         chest.setName("Bank Tag Packs");
         chest.setAction(0, "Browse packs");
@@ -241,7 +272,10 @@ public final class BankTagPacksPlugin extends Plugin {
     private void expanded() {
         SwingUtilities.invokeLater(
                 () -> {
-                    if (panel != null) panel.expand();
+                    if (panel != null && navigation != null) {
+                        toolbar.openPanel(navigation);
+                        panel.go(0);
+                    }
                 });
     }
 
@@ -256,7 +290,7 @@ public final class BankTagPacksPlugin extends Plugin {
                     .setType(MenuAction.RUNELITE)
                     .onClick(x -> expanded());
         if (pins.isEmpty()) return;
-        Menu menu =
+        net.runelite.api.Menu menu =
                 client.getMenu()
                         .createMenuEntry(0)
                         .setOption("Pinned packs")
@@ -279,8 +313,8 @@ public final class BankTagPacksPlugin extends Plugin {
     public void onRuneScapeProfileChanged(RuneScapeProfileChanged e) {
         thread.invokeLater(
                 () -> {
-                    release(true);
                     previous = new Planner.Stock();
+                    marks.state = null;
                     dirty = true;
                     SwingUtilities.invokeLater(
                             () -> {
@@ -292,8 +326,8 @@ public final class BankTagPacksPlugin extends Plugin {
     @Subscribe
     public void onGameStateChanged(GameStateChanged e) {
         if (e.getGameState() == GameState.LOGIN_SCREEN || e.getGameState() == GameState.HOPPING) {
-            release(true);
             removeChest();
+            marks.state = null;
             previous = new Planner.Stock();
             SwingUtilities.invokeLater(
                     () -> {
@@ -330,11 +364,9 @@ public final class BankTagPacksPlugin extends Plugin {
         if (e.getGroupId() == InterfaceID.BANKMAIN) dirty = true;
     }
 
-    // Clear the temporary view before Bank Tags records the last tab at bank close.
     @Subscribe(priority = 10)
     public void onWidgetClosed(WidgetClosed e) {
         if (e.getGroupId() == InterfaceID.BANKMAIN && e.isUnload()) {
-            release(true);
             removeChest();
             dirty = true;
         }
@@ -343,15 +375,39 @@ public final class BankTagPacksPlugin extends Plugin {
     @Subscribe
     public void onClientTick(ClientTick e) {
         if (panel == null || client.getGameState() != GameState.LOGGED_IN) return;
-        if (tag != null && service.getActiveLayout() != active) release(false);
-        if (!dirty) return;
+        if (!dirty
+                && (!previous.open
+                        || java.util.Objects.equals(previous.activeTag, service.getActiveTag())))
+            return;
         dirty = false;
         ensureChest();
         Planner.Stock snapshot = new Planner.Stock();
         snapshot.open = atBank();
         snapshot.known = snapshot.open || previous.known;
         if (snapshot.open) {
+            snapshot.activeTag = service.getActiveTag();
             readContainer(snapshot, InventoryID.BANK, snapshot.bank);
+            for (int id : snapshot.bank.keySet()) {
+                boolean untagged =
+                        previous.open && !tagsDirty && previous.bank.containsKey(id)
+                                ? previous.untagged.contains(id)
+                                : !NativeTabs.tagged(config, items.canonicalize(id));
+                if (untagged) snapshot.untagged.add(id);
+            }
+            tagsDirty = false;
+            if (!previous.open) {
+                for (Quest quest : new HashSet<>(Discovery.QUESTS.values())) {
+                    QuestState state = quest.getState(client);
+                    if (state == QuestState.FINISHED) snapshot.completed.add(quest);
+                    else if (state != null) snapshot.unfinished.add(quest);
+                }
+            }
+            String savedTabs =
+                    config.getConfiguration(
+                            BankTagsPlugin.CONFIG_GROUP, BankTagsPlugin.TAG_TABS_CONFIG);
+            if (savedTabs != null) {
+                for (String tag : Text.fromCSV(savedTabs)) snapshot.tabs.add(Text.standardize(tag));
+            }
             // Reserve correct equipment cells for missing items in a fixed layout too.
             for (int id : gearIds) {
                 if (snapshot.equipment.containsKey(id)) continue;
@@ -373,6 +429,11 @@ public final class BankTagPacksPlugin extends Plugin {
             snapshot.prices.putAll(previous.prices);
             snapshot.stats.putAll(previous.stats);
             snapshot.empty.addAll(previous.empty);
+            snapshot.untagged.addAll(previous.untagged);
+        }
+        if (!snapshot.open || previous.open) {
+            snapshot.unfinished.addAll(previous.unfinished);
+            snapshot.completed.addAll(previous.completed);
         }
         readContainer(snapshot, InventoryID.INV, snapshot.bag);
         readContainer(snapshot, InventoryID.WORN, snapshot.worn);
@@ -480,84 +541,122 @@ public final class BankTagPacksPlugin extends Plugin {
         }
     }
 
-    void closeView() {
-        thread.invokeLater(() -> release(true));
+    // Save via core Bank Tags only. Its normal tab click, drag, and close handlers take over.
+    void install(
+            LibraryPanel view,
+            Book owner,
+            String profile,
+            String linked,
+            String label,
+            int icon,
+            int[] grid,
+            BiConsumer<String, String> done) {
+        request(view, owner, profile, linked, label, icon, grid, null, done);
     }
 
-    private void release(boolean close) {
-        if (tag == null) return;
-        if (close && service.getActiveLayout() == active && tag.equals(service.getActiveTag()))
-            service.closeBankTag();
-        tags.unregisterTag(tag);
-        filter.clear();
-        tag = null;
-        active = null;
-        slots = null;
-        thresholds = null;
-    }
-
-    // Pass an in-memory Layout to core Bank Tags. Never save another plugin's configuration.
-    void open(String profile, String key, int[] grid, boolean strict, int[] minimum) {
+    // A fill may only add required, already reserved cells. Never navigate away from the user's
+    // active tab.
+    void fill(
+            LibraryPanel view,
+            Book owner,
+            String profile,
+            Planner.Stock expectedStock,
+            String name,
+            int[] before,
+            int[] after,
+            BiConsumer<Boolean, String> done) {
+        int epoch = generation;
         thread.invokeLater(
                 () -> {
-                    if (panel == null
-                            || !Objects.equals(profile, config.getRSProfileKey())
-                            || !atBank()) return;
-                    if (!(service instanceof BankTagsPlugin)) return;
-                    release(false);
-                    String name = "btp " + key;
-                    if (!tags.getItemsForTag(name).isEmpty() || layouts.loadLayout(name) != null)
-                        name = "btp " + UUID.randomUUID();
-                    tag = name;
-                    slots = grid.clone();
-                    thresholds = minimum.clone();
-                    bankOnly = strict;
-                    active = new Layout(tag);
-                    updateLayout();
-                    tags.registerTag(tag, filter::contains);
-                    ((BankTagsPlugin) service)
-                            .openTag(tag, active, BankTagsService.OPTION_HIDE_TAG_NAME);
+                    if (epoch != generation || view != panel || view.book != owner) return;
+                    boolean ok = false;
+                    String result = "Bank changed. Check My packs.";
+                    if (profile != null
+                            && profile.equals(config.getRSProfileKey())
+                            && atBank()
+                            && client.getGameState() == GameState.LOGGED_IN
+                            && preferences.sync() == Book.Sync.FillEmpty
+                            && expectedStock == previous
+                            && before.length == after.length) {
+                        try {
+                            for (int i = 0; i < after.length; i++) {
+                                if (before[i] == after[i]) continue;
+                                if (before[i] != -1
+                                        || after[i] <= 0
+                                        || previous.bank(after[i]) <= 0)
+                                    throw new IllegalStateException("No safe fill for this tab.");
+                            }
+                            NativeTabs bank = new NativeTabs(config, tabs, tags, layouts, service);
+                            bank.revise(name, before, after, items);
+                            ok = true;
+                            result = "Filled empty cells · " + name;
+                            if (name.equals(service.getActiveTag())) bank.show(name);
+                        } catch (RuntimeException e) {
+                            result =
+                                    ok
+                                            ? "Tab filled. Reopen to see changes."
+                                            : "Tab unchanged · review " + name;
+                            LOG.debug("Skipped automatic bank refresh", e);
+                        }
+                    }
+                    boolean success = ok;
+                    String message = result;
+                    SwingUtilities.invokeLater(() -> done.accept(success, message));
                 });
     }
 
-    @Subscribe(priority = 10)
-    public void onScriptPreFired(ScriptPreFired e) {
-        if (active != null
-                && service.getActiveLayout() == active
-                && (e.getScriptId() == ScriptID.BANKMAIN_BUILD
-                        || e.getScriptId() == ScriptID.BANKMAIN_FINISHBUILDING)) updateLayout();
-    }
-
-    private void updateLayout() {
-        ItemContainer bank = client.getItemContainer(InventoryID.BANK);
-        if (bank == null || active == null) return;
-        applyLayout(active, filter, slots, bankOnly, bank.getItems(), thresholds);
-    }
-
-    static void applyLayout(
-            Layout active, Set<Integer> filter, int[] slots, boolean bankOnly, Item[] bankItems) {
-        applyLayout(active, filter, slots, bankOnly, bankItems, null);
-    }
-
-    static void applyLayout(
-            Layout active,
-            Set<Integer> filter,
-            int[] slots,
-            boolean bankOnly,
-            Item[] bankItems,
-            int[] thresholds) {
-        filter.clear();
-        if (active.size() != slots.length) active.resize(slots.length);
-        Map<Integer, Integer> present = new HashMap<>();
-        for (Item item : bankItems)
-            if (item.getQuantity() > 0) present.put(item.getId(), item.getQuantity());
-        for (int i = 0; i < slots.length; i++) {
-            int item = slots[i];
-            int need = thresholds == null ? 1 : Math.max(1, thresholds[i]);
-            if (item > 0 && (!bankOnly || present.getOrDefault(item, 0) >= need)) {
-                active.setItemAtPos(item, i);
-                filter.add(item);
-            } else active.removeItemAtPos(i);
-        }
+    void request(
+            LibraryPanel view,
+            Book owner,
+            String profile,
+            String linked,
+            String label,
+            int icon,
+            int[] grid,
+            int[] expected,
+            BiConsumer<String, String> done) {
+        int epoch = generation;
+        thread.invokeLater(
+                () -> {
+                    if (epoch != generation || view != panel || view.book != owner) return;
+                    if (profile == null || !profile.equals(config.getRSProfileKey())) {
+                        SwingUtilities.invokeLater(
+                                () -> done.accept(null, "The character changed. Try again."));
+                        return;
+                    }
+                    if (!atBank() || client.getGameState() != GameState.LOGGED_IN) {
+                        SwingUtilities.invokeLater(
+                                () -> done.accept(null, "Reopen your bank to add this tab."));
+                        return;
+                    }
+                    NativeTabs bank = new NativeTabs(config, tabs, tags, layouts, service);
+                    String installed = null;
+                    String message;
+                    try {
+                        installed =
+                                expected == null
+                                        ? bank.install(linked, label, icon, grid)
+                                        : bank.revise(linked, expected, grid, items);
+                        client.setVarbit(VarbitID.BANK_CURRENTTAB, 0);
+                        bank.show(installed);
+                        message =
+                                (expected != null
+                                                ? "Updated "
+                                                : installed.equals(linked) ? "Viewing " : "Added ")
+                                        + installed;
+                    } catch (RuntimeException ex) {
+                        LOG.warn("Could not complete bank tab request", ex);
+                        message =
+                                installed != null
+                                        ? "Tab saved. Reopen your bank to view it."
+                                        : ex instanceof IllegalStateException
+                                                ? ex.getMessage()
+                                                : "Could not add the tab. Reopen the bank and try"
+                                                        + " again.";
+                    }
+                    String name = installed;
+                    String result = message;
+                    SwingUtilities.invokeLater(() -> done.accept(name, result));
+                });
     }
 }

@@ -7,8 +7,26 @@ import com.google.gson.Gson;
 import java.util.*;
 
 /** Player-owned choices. The bundled templates never change when a player edits a pack. */
-final class Book {
-    enum Mode {
+public final class Book {
+    public enum Sync {
+        Manual,
+        Notify,
+        FillEmpty
+    }
+
+    Sync sync = Sync.Notify;
+    boolean personalized = true,
+            indicators = true,
+            markReady = false,
+            markLow = true,
+            markMissing = true,
+            markUpgrade = true,
+            markLocked = true;
+    boolean recommendationsOpen = true;
+    Map<String, Integer> visits = new HashMap<>();
+    Map<String, Integer> reserves = new LinkedHashMap<>();
+
+    public enum Mode {
         Banked,
         Owned,
         Best,
@@ -16,7 +34,7 @@ final class Book {
         Personal
     }
 
-    enum Shape {
+    public enum Shape {
         Automatic,
         Combined,
         Equipment,
@@ -27,7 +45,7 @@ final class Book {
         Custom
     }
 
-    enum Palette {
+    public enum Palette {
         Classic,
         RuneLite,
         Modern,
@@ -35,19 +53,19 @@ final class Book {
         Compact
     }
 
-    enum Gallery {
+    public enum Gallery {
         Compact,
         Classic,
         Detailed
     }
 
-    enum Folders {
+    public enum Folders {
         Automatic,
         Manual,
         Hybrid
     }
 
-    enum Account {
+    public enum Account {
         Main,
         Ironman,
         Hardcore,
@@ -58,7 +76,7 @@ final class Book {
         Free
     }
 
-    enum Scope {
+    public enum Scope {
         Essential,
         Extended,
         Complete
@@ -85,6 +103,9 @@ final class Book {
         }
     }
 
+    Set<String> expandedSections = new HashSet<>(), foldedFolders = new HashSet<>();
+    Map<String, String> supplies = new LinkedHashMap<>();
+    Map<String, List<Pref>> revisions = new LinkedHashMap<>();
     Scope scope = Scope.Extended;
     Palette palette = Palette.Hybrid;
     Mode mode = Mode.Banked;
@@ -159,6 +180,9 @@ final class Book {
 
     Pack save(Catalog c, String key, String title, String data) {
         Pack p = c.custom(key, title, data);
+        if ((prefs.containsKey(key) || c.all.containsKey(key))
+                && (!pref(p).edit.equals(p.definition) || !pref(p).name.equals(p.title)))
+            archive(p);
         Pref f = change(p);
         if (!c.all.containsKey(key)) {
             if (!custom.contains(key)) custom.add(key);
@@ -170,8 +194,24 @@ final class Book {
         return collection.get(key);
     }
 
+    void archive(Pack p) {
+        Gson gson = new Gson();
+        List<Pref> past = revisions.computeIfAbsent(p.key, k -> new ArrayList<>());
+        past.add(0, gson.fromJson(gson.toJson(pref(p)), Pref.class));
+        while (past.size() > 5) past.remove(past.size() - 1);
+        while (revisions.size() > 20) revisions.remove(revisions.keySet().iterator().next());
+    }
+
+    void restore(Catalog c, Pack p, int version) {
+        Pref prior = revisions.get(p.key).remove(version);
+        archive(p);
+        prefs.put(p.key, prior);
+        index(c);
+    }
+
     void reset(Catalog c, Pack p) {
         if (custom.remove(p.key)) {
+            revisions.remove(p.key);
             enable(p, false);
             favorites.remove(p.key);
             hidden.remove(p.key);
@@ -196,7 +236,9 @@ final class Book {
     }
 
     Mode mode(Pack p) {
-        return pref(p).mode == null ? mode : pref(p).mode;
+        if (pref(p).mode != null) return pref(p).mode;
+        if (p.key.equals("b-barrows-iron") && mode == Mode.Banked) return Mode.Best;
+        return mode;
     }
 
     Shape shape(Pack p) {

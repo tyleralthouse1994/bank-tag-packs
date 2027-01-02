@@ -37,9 +37,9 @@ final class Restock {
     private static final Pattern AMMO =
             Pattern.compile(
                     "(?:.* (?:arrows?|bolts?|dart|javelin|knife|brutal|thrownaxe|cannonball)(?:"
-                        + " ?\\((?:e|p\\+{0,2})\\))?|bolt rack|cannonball|toktz-xil-ul|holy"
-                        + " water|(?:red |black )?chinchompa|blighted .*"
-                        + " sack|(?:guam|marrentill|tarromin|harralander|irit) tar)");
+                            + " ?\\((?:e|p\\+{0,2})\\))?|bolt rack|cannonball|toktz-xil-ul|holy"
+                            + " water|(?:red |black )?chinchompa|blighted .*"
+                            + " sack|(?:guam|marrentill|tarromin|harralander|irit) tar)");
 
     // Classify once while loading the bundled supply list. This also avoids
     // treating tools such as the Fletching knife as ammunition.
@@ -103,9 +103,9 @@ final class Restock {
         final long carried;
         final Long bank;
 
-        Supply(int id, Stock stock) {
+        Supply(int id, Stock stock, Plan plan) {
             carried = stock.carried(id);
-            bank = stock.known ? (long) stock.bank(id) : null;
+            bank = stock.known ? (long) plan.bank(stock, id) : null;
         }
 
         Long take() {
@@ -144,7 +144,7 @@ final class Restock {
                 if (stock.owned(e.item) > 0) checks.put(e.item, REFILLS.get(name));
                 continue;
             }
-            Supply row = supplies.computeIfAbsent(e.item, id -> new Supply(id, stock));
+            Supply row = supplies.computeIfAbsent(e.item, id -> new Supply(id, stock, plan));
             row.target += e.target;
             if (e.optional) row.optional += e.target;
         }

@@ -99,44 +99,10 @@ final class Tools {
         tell(owner, new Object[] {hint, new JScrollPane(a), "Select all and copy to share."});
     }
 
-    static void menu(LibraryPanel v) {
-        Book b = v.book;
-        String[] options = {
-            "Bank review",
-            "Restock / preview",
-            "Global items",
-            "Equipment upgrades",
-            "Manage profiles",
-            "Undo last change",
-            "Community submissions"
-        };
-        String selected =
-                (String)
-                        JOptionPane.showInputDialog(
-                                v,
-                                "Select a tool",
-                                "Pack tools",
-                                JOptionPane.PLAIN_MESSAGE,
-                                null,
-                                options,
-                                options[0]);
-        if (selected == null || !current(v, b)) return;
+    static void menu(LibraryPanel v, String selected) {
         switch (selected) {
             case "Bank review":
-                cleanup(v);
-                break;
-            case "Restock / preview":
-                Pack[] packs = v.matches().toArray(new Pack[0]);
-                if (packs.length == 0) {
-                    tell(v, "Clear the filters or browse a category first.");
-                    break;
-                }
-                String[] labels = Arrays.stream(packs).map(Pack::label).toArray(String[]::new);
-                JComboBox<String> p = combo(labels, labels[0]);
-                if (ok(v, "Choose a layout", p)) preview(v, packs[p.getSelectedIndex()]);
-                break;
-            case "Global items":
-                global(v);
+                v.bankReview();
                 break;
             case "Equipment upgrades":
                 v.go(1);
@@ -144,15 +110,16 @@ final class Tools {
                 v.header();
                 v.refresh(0);
                 break;
-            case "Manage profiles":
-                profiles(v);
-                break;
             case "Undo last change":
                 if (v.undo.isEmpty()) tell(v, "No changes to undo in this session.");
                 else {
+                    if (v.savingTab()) {
+                        v.message("Finish adding your tab first.");
+                        return;
+                    }
                     v.book = Book.read(v.gson, v.undo.getFirst(), v.c);
                     v.undo.removeFirst();
-                    if (v.host != null) v.host.closeView();
+                    v.settingsChanged();
                     v.save();
                     v.go(v.tab);
                 }
@@ -163,331 +130,59 @@ final class Tools {
         }
     }
 
-    private static void profiles(LibraryPanel v) {
-        JComboBox<String> profile = combo(v.pages.toArray(new String[0]), v.page);
-        JTextField add = new JTextField();
-        if (!ok(
-                v,
-                "Separate settings for this character",
-                form("Choose profile", profile, "Or create a new profile", add))) return;
-        String name = add.getText().trim();
-        if (name.isEmpty()) name = (String) profile.getSelectedItem();
-        if (name == null
-                || !name.matches("[\\p{L}0-9 _-]{1,22}")
-                || (!v.pages.contains(name) && v.pages.size() >= 16)) {
-            tell(v, "Use up to 22 letters, spaces or numbers. Maximum 16 profiles.");
-            return;
-        }
-        v.switchPage(name);
+    static String names(LibraryPanel v, Set<Integer> ids) {
+        return ids.stream().map(v.c::name).collect(Collectors.joining("\n"));
     }
 
-    private static JSpinner quantity(int value, int min, int max) {
-        return new JSpinner(
-                new SpinnerNumberModel(Math.max(min, Math.min(value, max)), min, max, 1));
-    }
-
-    private static boolean valid(LibraryPanel v, JSpinner... fields) {
+    static void global(LibraryPanel v, JTextArea always, JTextArea hidden, JTextArea swaps) {
+        Book b = v.book;
         try {
-            for (JSpinner field : fields) field.commitEdit();
-            return true;
-        } catch (java.text.ParseException ex) {
-            tell(v, "Use whole numbers within the displayed range.");
-            return false;
-        }
-    }
-
-    static void tripPlan(LibraryPanel v, Pack p, Plan plan) {
-        Pref pref = v.book.pref(p);
-        int count = Farming.patches(p, pref);
-        JSpinner trips = quantity(plan.trips, 1, 999);
-        JSpinner patches = quantity(count, 1, 28);
-        Object[] controls = {
-            form("Trips to prepare (1–999)", trips),
-            "Review totals in Restock. The layout always packs one trip.",
-            count == 0 ? "" : form("Patches per run (1–28)", patches),
-            count == 0 ? "" : "Choose the route you can access. Personal total overrides are kept."
-        };
-        if (!ok(v, p.label(), controls) || !valid(v, trips, patches)) return;
-        v.apply(
-                () -> {
-                    Pref settings = v.book.change(p);
-                    settings.trips = (Integer) trips.getValue();
-                    if (count > 0) settings.patches = (Integer) patches.getValue();
-                });
-    }
-
-    static void settings(LibraryPanel v) {
-        Book b = v.book;
-        JComboBox<Scope> scope = combo(Scope.values(), b.scope);
-        JComboBox<Palette> theme = combo(Palette.values(), b.palette);
-        JComboBox<Gallery> gallery = combo(Gallery.values(), b.gallery);
-        JComboBox<Account> account = combo(Account.values(), b.account);
-        JComboBox<Folders> folders = combo(Folders.values(), b.folders);
-        JComboBox<Mode> mode = combo(Mode.values(), b.mode);
-        JComboBox<Shape> shape = combo(Shape.values(), b.shape);
-        JComboBox<Integer> recent = combo(new Integer[] {0, 3, 5, 10, 15}, b.recentCount);
-        JComboBox<Integer> size = combo(new Integer[] {16, 20, 24, 28, 32}, b.iconSize);
-        JCheckBox fixed = new JCheckBox("Preserve empty positions", b.fixed);
-        JCheckBox bank = new JCheckBox("Show bank chest button", b.expanded);
-        JCheckBox pins = new JCheckBox("Pinned packs on tag menu", b.pins);
-        JCheckBox ready = new JCheckBox("Readiness counters", b.showReady);
-        JCheckBox qty = new JCheckBox("Supply targets", b.showTargets);
-        JCheckBox notices = new JCheckBox("Upgrade notices", b.notifications);
-        JCheckBox charges = new JCheckBox("Use low charges first", b.lowCharges);
-        JCheckBox levels = new JCheckBox("Check known gear levels", b.levelCheck);
-        JCheckBox wild = new JCheckBox("Hide Wilderness packs", b.hideWild);
-        JSpinner runes = quantity(b.runeReminder, 0, 999999999);
-        JSpinner ammo = quantity(b.ammoReminder, 0, 999999999);
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab(
-                "Library",
-                form(
-                        "Catalog",
-                        scope,
-                        "Theme",
-                        theme,
-                        "Account preference",
-                        account,
-                        "Folders",
-                        folders,
-                        "Gallery",
-                        gallery,
-                        "Recent packs",
-                        recent,
-                        "Icon size",
-                        size,
-                        pins,
-                        bank,
-                        wild,
-                        ready));
-        JPanel pack = column();
-        pack.add(
-                form(
-                        "Default selection",
-                        mode,
-                        "Positioning",
-                        shape,
-                        fixed,
-                        charges,
-                        levels,
-                        qty,
-                        notices,
-                        new JLabel()));
-        JLabel help =
-                new JLabel(
-                        "<html><br>Banked · only items in the bank<br>Owned · includes carried"
-                            + " items in previews<br>Best · highest available listed choices, with"
-                            + " review for upgrades<br>Complete · includes missing items as"
-                            + " goals<br>Personal · use your locked choices and approved"
-                            + " alternatives<br><br>Level checks cover listed equipment only."
-                            + " Confirm other requirements in game.</html>");
-        help.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pack.add(help);
-        tabs.addTab("Layout", pack);
-        JPanel thresholds = column();
-        JPanel limits = form("Runes", runes, "Ammunition", ammo);
-        limits.setMaximumSize(new Dimension(Integer.MAX_VALUE, limits.getPreferredSize().height));
-        limits.setAlignmentX(Component.LEFT_ALIGNMENT);
-        thresholds.add(limits);
-        thresholds.add(
-                new JLabel(
-                        "<html><br>Remind me at or below these amounts.<br>Use zero for empty"
-                            + " stacks only.<br><br>Restock when total stock is low.<br>Top up when"
-                            + " carried stock is low and more is banked.<br>These reminders never"
-                            + " change withdrawal quantities.</html>"));
-        tabs.addTab("Restock", thresholds);
-        JPanel extras =
-                form(
-                        v.button(
-                                "Global items",
-                                () -> {
-                                    if (current(v, b)) global(v);
-                                }),
-                        v.button(
-                                "Bank review",
-                                () -> {
-                                    if (current(v, b)) cleanup(v);
-                                }),
-                        v.button(
-                                "Profiles",
-                                () -> {
-                                    if (current(v, b)) profiles(v);
-                                }),
-                        v.button(
-                                "Import layout",
-                                () -> {
-                                    if (current(v, b)) importPack(v);
-                                }));
-        tabs.addTab("Tools", extras);
-        if (!ok(v, "Bank Tag Packs  /  " + v.page, tabs) || b != v.book || !valid(v, runes, ammo))
+            Set<Integer> fixed = new LinkedHashSet<>(), excluded = new HashSet<>();
+            Map<Integer, Integer> replace = new LinkedHashMap<>();
+            for (String n : always.getText().split("\n")) if (!n.isBlank()) fixed.add(v.c.id(n));
+            for (String n : hidden.getText().split("\n")) if (!n.isBlank()) excluded.add(v.c.id(n));
+            for (String n : swaps.getText().split("\n"))
+                if (!n.isBlank()) {
+                    String[] pair = n.split("=", -1);
+                    require(pair.length == 2, "Enter an item on both sides of =");
+                    int from = v.c.id(pair[0]), to = v.c.id(pair[1]);
+                    require(
+                            from != to && replace.putIfAbsent(from, to) == null,
+                            "Use each original item once and choose a different replacement.");
+                }
+            require(fixed.size() <= 32, "Pin at most 32 items.");
+            require(
+                    Collections.disjoint(excluded, fixed)
+                            && Collections.disjoint(excluded, replace.values()),
+                    "An excluded item cannot also be pinned or used as a replacement.");
+            long affected =
+                    b.collection.values().stream()
+                            .filter(
+                                    p ->
+                                            p.slots.stream()
+                                                    .anyMatch(
+                                                            s ->
+                                                                    s.choices.stream()
+                                                                            .anyMatch(
+                                                                                    replace
+                                                                                            ::containsKey)))
+                            .count();
+            if (ok(
+                    v,
+                    "Apply across this profile?",
+                    replace.size()
+                            + " replacements affect "
+                            + affected
+                            + " layouts. Check equipment compatibility."))
+                v.apply(
+                        () -> {
+                            b.always = fixed;
+                            b.block = excluded;
+                            b.replacements = replace;
+                        });
             return;
-        v.apply(
-                () -> {
-                    b.runeReminder = (Integer) runes.getValue();
-                    b.ammoReminder = (Integer) ammo.getValue();
-                    b.scope = (Scope) scope.getSelectedItem();
-                    b.palette = (Palette) theme.getSelectedItem();
-                    b.account = (Account) account.getSelectedItem();
-                    b.folders = (Folders) folders.getSelectedItem();
-                    b.gallery = (Gallery) gallery.getSelectedItem();
-                    b.mode = (Mode) mode.getSelectedItem();
-                    b.shape = (Shape) shape.getSelectedItem();
-                    b.recentCount = (Integer) recent.getSelectedItem();
-                    b.iconSize = (Integer) size.getSelectedItem();
-                    while (b.recent.size() > b.recentCount) b.recent.remove(b.recent.size() - 1);
-                    b.fixed = fixed.isSelected();
-                    b.lowCharges = charges.isSelected();
-                    b.pins = pins.isSelected();
-                    b.expanded = bank.isSelected();
-                    b.levelCheck = levels.isSelected();
-                    b.showReady = ready.isSelected();
-                    b.showTargets = qty.isSelected();
-                    b.notifications = notices.isSelected();
-                    b.hideWild = wild.isSelected();
-                    for (String k : b.enabled)
-                        if (b.collection.containsKey(k))
-                            v.planner.baseline(b.collection.get(k), b, v.stock);
-                    v.header();
-                });
-    }
-
-    static void filters(LibraryPanel v) {
-        Set<String> names = new TreeSet<>();
-        names.add("All");
-        v.book.collection.values().forEach(p -> names.add(p.category));
-        JComboBox<String> group = combo(names.toArray(new String[0]), v.category);
-        JComboBox<String> status =
-                combo(
-                        new String[] {
-                            "All",
-                            "Enabled",
-                            "Disabled",
-                            "Ready",
-                            "Pinned",
-                            "Favorites",
-                            "Recent",
-                            "Hidden",
-                            "Updated",
-                            "Upgrades"
-                        },
-                        v.filter);
-        JTextField words = new JTextField(v.keyword, 18);
-        JTextField budget = new JTextField(v.budget > 0 ? "" + v.budget : "");
-        JComboBox<String> history =
-                combo(
-                        v.book.history.stream()
-                                .filter(s -> !s.contains("<"))
-                                .toArray(String[]::new),
-                        null);
-        int answer =
-                choice(
-                        v,
-                        "Filter layouts",
-                        new Object[] {
-                            form(
-                                    "Category",
-                                    group,
-                                    "Status",
-                                    status,
-                                    "Style, level or method",
-                                    words,
-                                    "Max known GE value",
-                                    budget,
-                                    "Recent searches",
-                                    history),
-                            "GE limit excludes layouts with unpriced requirements."
-                        },
-                        "Apply",
-                        "Clear all",
-                        "Cancel");
-        if (answer == 1) v.resetFilters();
-        else if (answer == 0) {
-            if (!budget.getText().matches("[0-9]{0,15}")) {
-                tell(v, "Use a whole GP amount.");
-                return;
-            }
-            v.budget = budget.getText().isEmpty() ? 0 : Long.parseLong(budget.getText());
-            v.category = (String) group.getSelectedItem();
-            v.filter = (String) status.getSelectedItem();
-            v.keyword = words.getText().trim();
-            if (history.getSelectedItem() != null)
-                v.search.setText((String) history.getSelectedItem());
-        } else return;
-        v.header();
-        v.refresh(0);
-    }
-
-    static void global(LibraryPanel v) {
-        Book b = v.book;
-        JTextArea always =
-                area(b.always.stream().map(v.c::name).collect(Collectors.joining("\n")), 4);
-        JTextArea hidden =
-                area(b.block.stream().map(v.c::name).collect(Collectors.joining("\n")), 4);
-        JTextArea swaps =
-                area(
-                        b.replacements.entrySet().stream()
-                                .map(e -> v.c.name(e.getKey()) + " = " + v.c.name(e.getValue()))
-                                .collect(Collectors.joining("\n")),
-                        6);
-        Object[] fields = {
-            "Items to add to each pack, one per line",
-            new JScrollPane(always),
-            "Exclude everywhere",
-            new JScrollPane(hidden),
-            "Replace across packs, one pair per line, e.g. Shark = Manta ray",
-            new JScrollPane(swaps)
-        };
-        while (b == v.book && ok(v, "Global item preferences", fields)) {
-            try {
-                Set<Integer> fixed = new LinkedHashSet<>(), excluded = new HashSet<>();
-                Map<Integer, Integer> replace = new LinkedHashMap<>();
-                for (String n : always.getText().split("\n"))
-                    if (!n.isBlank()) fixed.add(v.c.id(n));
-                for (String n : hidden.getText().split("\n"))
-                    if (!n.isBlank()) excluded.add(v.c.id(n));
-                for (String n : swaps.getText().split("\n"))
-                    if (!n.isBlank()) {
-                        String[] pair = n.split("=", -1);
-                        require(pair.length == 2, "Enter an item on both sides of =");
-                        int from = v.c.id(pair[0]), to = v.c.id(pair[1]);
-                        require(
-                                from != to && replace.putIfAbsent(from, to) == null,
-                                "Use each original item once and choose a different replacement.");
-                    }
-                require(fixed.size() <= 32, "Pin at most 32 items.");
-                require(
-                        Collections.disjoint(excluded, fixed)
-                                && Collections.disjoint(excluded, replace.values()),
-                        "An excluded item cannot also be pinned or used as a replacement.");
-                long affected =
-                        b.collection.values().stream()
-                                .filter(
-                                        p ->
-                                                p.slots.stream()
-                                                        .anyMatch(
-                                                                s ->
-                                                                        s.choices.stream()
-                                                                                .anyMatch(
-                                                                                        replace
-                                                                                                ::containsKey)))
-                                .count();
-                if (ok(
-                        v,
-                        "Apply across this profile?",
-                        replace.size()
-                                + " replacements affect "
-                                + affected
-                                + " layouts. Check equipment compatibility."))
-                    v.apply(
-                            () -> {
-                                b.always = fixed;
-                                b.block = excluded;
-                                b.replacements = replace;
-                            });
-                return;
-            } catch (IllegalArgumentException e) {
-                tell(v, e.getMessage());
-            }
+        } catch (IllegalArgumentException e) {
+            v.message(e.getMessage());
         }
     }
 
@@ -498,7 +193,7 @@ final class Tools {
                         v,
                         name,
                         group.size() + " layouts in this group",
-                        "Enable all",
+                        "Save group to My packs",
                         b.muted.contains(name) ? "Resume" : "Pause",
                         "Move",
                         "Color",
@@ -517,7 +212,6 @@ final class Tools {
             v.apply(
                     () -> {
                         toggle(b.muted, name);
-                        if (v.host != null) v.host.closeView();
                     });
         if (action == 2) move(v, group);
         if (action == 3) {
@@ -534,7 +228,7 @@ final class Tools {
                     && !ok(
                             v,
                             "Subscribe to " + name + "?",
-                            "Enable all current and future packs in this category, including other"
+                            "Save all current and future packs in this category, including other"
                                     + " catalog levels?")) return;
             v.apply(
                     () -> {
@@ -573,8 +267,8 @@ final class Tools {
                         v,
                         "Bulk actions",
                         packs.size() + " layouts selected",
-                        "Enable",
-                        "Disable",
+                        "Save to My packs",
+                        "Remove from My packs",
                         "Favorite",
                         "Move",
                         "Combine",
@@ -617,9 +311,9 @@ final class Tools {
         }
     }
 
-    static void packMenu(LibraryPanel v, Pack p) {
+    static String[] options(LibraryPanel v, Pack p) {
         Book b = v.book;
-        String[] choices = {
+        return new String[] {
             "Notes and icon",
             "Move to folder",
             "Duplicate",
@@ -627,46 +321,19 @@ final class Tools {
             "Export to Bank Tags",
             b.hidden.contains(p.key) ? "Unhide" : "Hide",
             "Use global layout defaults",
-            b.enabled.contains(p.key) ? "Move to top of My packs" : "Enable at top of My packs",
+            b.enabled.contains(p.key) ? "Move to top of My packs" : "Save at top of My packs",
             "Wiki search",
             b.custom.contains(p.key) ? "Delete custom pack" : "Reset to original",
             "Restore excluded items",
-            "Review ignored upgrades again"
+            "Review ignored upgrades again",
+            b.favorites.contains(p.key) ? "Remove from Favorites" : "Save to Favorites",
+            b.pinned.contains(p.key) ? "Unpin shortcut" : "Pin shortcut"
         };
-        String action =
-                (String)
-                        JOptionPane.showInputDialog(
-                                v,
-                                p.label(),
-                                "Layout options",
-                                JOptionPane.PLAIN_MESSAGE,
-                                null,
-                                choices,
-                                choices[0]);
-        if (action == null || !current(v, b)) return;
-        int a = Arrays.asList(choices).indexOf(action);
-        if (a == 0) {
-            JTextArea notes = area(b.pref(p).note, 5);
-            JTextField icon = new JTextField(b.pref(p).icon > 0 ? v.c.name(b.pref(p).icon) : "");
-            if (ok(
-                    v,
-                    "Notes and icon",
-                    new Object[] {
-                        "Item name for icon", icon, "Personal trip notes", new JScrollPane(notes)
-                    })) {
-                try {
-                    int id = icon.getText().isBlank() ? 0 : v.c.id(icon.getText());
-                    require(notes.getText().length() <= 1024, "Keep notes under 1,024 characters.");
-                    v.apply(
-                            () -> {
-                                b.change(p).icon = id;
-                                b.change(p).note = notes.getText();
-                            });
-                } catch (IllegalArgumentException e) {
-                    tell(v, e.getMessage());
-                }
-            }
-        }
+    }
+
+    static void packAction(LibraryPanel v, Pack p, int a) {
+        Book b = v.book;
+        String action = options(v, p)[a];
         if (a == 1) move(v, List.of(p));
         if (a == 2) editor(v, p, true);
         if (a == 3)
@@ -737,6 +404,13 @@ final class Tools {
         }
         if (a == 10) v.apply(() -> b.change(p).excluded.clear());
         if (a == 11) v.apply(() -> b.change(p).ignored.clear());
+        if (a == 12) v.apply(() -> toggle(b.favorites, p.key));
+        if (a == 13)
+            v.apply(
+                    () -> {
+                        b.enable(p, true);
+                        toggle(b.pinned, p.key);
+                    });
     }
 
     static void editor(LibraryPanel v, Pack original, boolean copy) {
@@ -878,6 +552,7 @@ final class Tools {
                             if (old.ignored.contains(from)) kept.ignored.add(to);
                         });
         if (restore) {
+            b.archive(source);
             Pref pref = b.change(source);
             pref.name = pref.base = pref.edit = "";
             b.index(c);
@@ -1103,7 +778,7 @@ final class Tools {
 
     static void slot(LibraryPanel v, Pack p, Entry e) {
         if (e.slot >= p.slots.size()) {
-            global(v);
+            v.showPage("Global items");
             return;
         }
         Slot slot = p.slots.get(e.slot);
@@ -1207,7 +882,7 @@ final class Tools {
         return i >= at ? i + (action == 1 ? 1 : action == 2 ? -1 : 0) : i;
     }
 
-    private static String gearSummary(LibraryPanel v, int id) {
+    static String gearSummary(LibraryPanel v, int id) {
         int actual = id;
         if (v.stock.owned(id) == 0)
             for (int variant : v.c.variants.getOrDefault(id, List.of()))
@@ -1224,70 +899,6 @@ final class Tools {
                 + v.stock.carried(actual)
                 + " carried"
                 + (stats == null ? "" : "\n" + stats);
-    }
-
-    static void wornUpgrades(LibraryPanel v, Plan plan) {
-        StringJoiner lines = new StringJoiner("\n\n");
-        plan.wornUpgrades.forEach(
-                (current, next) ->
-                        lines.add(
-                                "Worn  ·  "
-                                        + v.c.name(current)
-                                        + "\nBanked  ·  "
-                                        + gearSummary(v, next)));
-        JTextArea details = area(lines.toString(), Math.min(14, plan.wornUpgrades.size() * 5));
-        details.setEditable(false);
-        details.setCaretPosition(0);
-        tell(
-                v,
-                new Object[] {
-                    "Higher-ranked choices you already own",
-                    new JScrollPane(details),
-                    "Based on pack order and known requirements. Check your combat style."
-                });
-    }
-
-    static void review(LibraryPanel v, Pack p, Plan plan) {
-        Book b = v.book;
-        for (Entry e : plan.rows) {
-            if (e.upgrade < 0) continue;
-            int a =
-                    choice(
-                            v,
-                            "Review a suggested upgrade",
-                            new Object[] {
-                                p.label(),
-                                "Current choice",
-                                gearSummary(v, e.item),
-                                "Suggested choice",
-                                gearSummary(v, e.upgrade),
-                                "This item ranks higher in the pack. Check requirements and your"
-                                        + " combat style."
-                            },
-                            "Later",
-                            "Accept",
-                            "Ignore slot",
-                            "Stop");
-            if (a < 0 || a == 3 || b != v.book) break;
-            if (a == 1) {
-                boolean valid =
-                        v.planner.plan(p, b, v.stock).rows.stream()
-                                .anyMatch(
-                                        now ->
-                                                now.slot == e.slot
-                                                        && now.base == e.base
-                                                        && now.upgrade == e.upgrade);
-                if (!valid) {
-                    tell(
-                            v,
-                            "Available gear changed. Reopen the pack to review its current"
-                                    + " choices.");
-                    return;
-                }
-                v.apply(() -> b.change(p).fills.put(e.slot, e.upgrade));
-            }
-            if (a == 2) v.apply(() -> b.change(p).ignored.add(e.slot));
-        }
     }
 
     // Preserve personal ordering, quantities, duplicates and deletions. For a
@@ -1365,167 +976,7 @@ final class Tools {
             v.apply(() -> saveEdit(v.c, b, p, original, true));
     }
 
-    static void preview(LibraryPanel v, Pack p) {
-        Book b = v.book;
-        Plan plan = v.planner.plan(p, b, v.stock);
-        int end = plan.cells.isEmpty() ? 0 : plan.cells.lastKey() + 1;
-        int lines = Math.max(1, (end + 7) / 8);
-        if (b.shape(p) == Shape.Combined) lines = Math.max(7, lines);
-        List<Cell> grid = new ArrayList<>(Collections.nCopies(lines * 8, null));
-        plan.cells.forEach(grid::set);
-        Map<Entry, GridStyle> colors = GridStyle.classify(v.c, plan);
-        boolean single = plan.rows.stream().allMatch(e -> e.primary);
-        JTabbedPane tabs = new JTabbedPane();
-        JPanel cells = new JPanel(new GridLayout(0, 8, 3, 3));
-        cells.setBackground(v.bg);
-        JButton[] buttons = new JButton[grid.size()];
-        boolean[] changed = {false};
-        int[] source = {-1};
-        Runnable draw =
-                () -> {
-                    for (int i = 0; i < buttons.length; i++) {
-                        Cell cell = grid.get(i);
-                        Entry e = cell == null || !cell.visible ? null : cell.entry;
-                        JButton button = buttons[i];
-                        button.setText(e == null ? "" : v.c.name(e.item));
-                        button.setIcon(null);
-                        if (e == null) {
-                            button.setToolTipText("Empty cell");
-                            button.setBackground(v.bg);
-                            button.setBorder(BorderFactory.createEmptyBorder());
-                            continue;
-                        }
-                        GridStyle style = colors.get(e);
-                        button.setBackground(style == null ? v.tile : style.tile);
-                        button.setBorder(
-                                style == null
-                                        ? BorderFactory.createEmptyBorder()
-                                        : BorderFactory.createMatteBorder(0, 0, 2, 0, style.edge));
-                        button.setToolTipText(
-                                v.c.name(e.item)
-                                        + " · "
-                                        + e.section
-                                        + " · "
-                                        + (Restock.stack(v.c, e.item)
-                                                ? Restock.stackStatus(v.c, e.item, plan, v.stock)
-                                                : e.target + " needed")
-                                        + (style == null ? "" : " · " + style));
-                        button.setForeground(e.owned > 0 ? v.accent : v.dim);
-                        if (v.host != null) {
-                            JLabel icon = new JLabel();
-                            int pos = i;
-                            icon.addPropertyChangeListener(
-                                    "icon",
-                                    ev -> {
-                                        if (grid.get(pos) == cell && icon.getIcon() != null) {
-                                            button.setText("");
-                                            button.setIcon(GridStyle.large(icon.getIcon()));
-                                        }
-                                    });
-                            v.host.picture(icon, e.item);
-                        }
-                    }
-                };
-        for (int i = 0; i < buttons.length; i++) {
-            int pos = i;
-            JButton btn = v.button("", () -> {});
-            buttons[i] = btn;
-            btn.setPreferredSize(new Dimension(64, 47));
-            btn.addMouseListener(
-                    new java.awt.event.MouseAdapter() {
-                        @Override
-                        public void mousePressed(java.awt.event.MouseEvent event) {
-                            Cell cell = grid.get(pos);
-                            source[0] = single && cell != null && cell.visible ? pos : -1;
-                            if (source[0] >= 0) btn.setBackground(v.gold);
-                        }
-
-                        @Override
-                        public void mouseReleased(java.awt.event.MouseEvent event) {
-                            if (source[0] < 0) return;
-                            Point point = SwingUtilities.convertPoint(btn, event.getPoint(), cells);
-                            int to = Arrays.asList(buttons).indexOf(cells.getComponentAt(point));
-                            if (to >= 0 && to != source[0]) {
-                                Collections.swap(grid, source[0], to);
-                                changed[0] = true;
-                            }
-                            source[0] = -1;
-                            draw.run();
-                        }
-                    });
-            cells.add(btn);
-        }
-        draw.run();
-        JPanel north = new JPanel(new BorderLayout());
-        north.add(cells, BorderLayout.NORTH);
-        north.setBackground(v.bg);
-        JScrollPane sp = new JScrollPane(north);
-        sp.setPreferredSize(new Dimension(554, Math.min(7, Math.max(lines, 3)) * 50));
-        sp.getVerticalScrollBar().setUnitIncrement(50);
-        tabs.addTab("Bank layout", sp);
-        tabs.addTab("Restock", Restock.panel(v.c, plan, v.stock));
-        String hint =
-                plan.truncated
-                        ? "Quantity exceeds the display limit. Check the targets before banking."
-                        : plan.inventory > 28
-                                ? "More than 28 items. Review extra items below the inventory."
-                                : plan.grid.isEmpty()
-                                        ? "No matches. Open a bank or use Complete to preview every"
-                                                + " item."
-                                        : !single
-                                                ? "Choose Best or lock one choice per slot to"
-                                                        + " rearrange this layout."
-                                                : "Drag cells to swap positions. Use Save order to"
-                                                        + " keep your changes.";
-        int answer =
-                choice(
-                        v,
-                        p.label(),
-                        new Object[] {
-                            hint,
-                            GridStyle.legend(),
-                            tabs,
-                            plan.summary()
-                                    + (plan.inventory > 0
-                                            ? "  ·  " + plan.inventory + "/28 inventory slots"
-                                            : "")
-                                    + "  ·  "
-                                    + String.format(Locale.US, "%,d", plan.price)
-                                    + " gp"
-                                    + (plan.incompletePrice ? " (partial)" : "")
-                        },
-                        "Open at bank",
-                        "Save order",
-                        "Close without saving");
-        if (b != v.book) return;
-        if (answer < 0 || answer == 2) return;
-        if (!changed[0]) {
-            if (answer == 0) v.open(p);
-            else v.message("No position changes");
-            return;
-        }
-        if (answer == 0
-                && !ok(
-                        v,
-                        "Save order before opening?",
-                        "This will set the pack to Custom positioning.")) return;
-        v.apply(
-                () -> {
-                    Pref f = b.change(p);
-                    f.shape = Shape.Custom;
-                    for (int i = 0; i < grid.size(); i++) {
-                        Cell cell = grid.get(i);
-                        if (cell != null) f.positions.put(cell.key(), i);
-                    }
-                });
-        if (answer == 0) v.open(p);
-    }
-
-    static void cleanup(LibraryPanel v) {
-        if (!v.stock.known) {
-            tell(v, "Open your personal bank first.");
-            return;
-        }
+    static DefaultTableModel observations(LibraryPanel v) {
         Set<Integer> used = new HashSet<>();
         Set<Integer> quest = new HashSet<>();
         for (Pack p : v.book.collection.values()) {
@@ -1549,6 +1000,13 @@ final class Tools {
                 (id, count) -> {
                     String item = v.c.name(id);
                     String n = item.toLowerCase(Locale.ROOT);
+                    if (v.stock.untagged.contains(id))
+                        model.addRow(
+                                new Object[] {
+                                    item,
+                                    Restock.stack(v.c, id) ? null : count,
+                                    "Untagged · find a pack for this item"
+                                });
                     if (Restock.stack(v.c, id)) {
                         if (!used.contains(id))
                             model.addRow(
@@ -1590,16 +1048,6 @@ final class Tools {
                         Restock.stack(v.c, id) ? null : 0,
                         "Empty placeholder · check if reserved"
                     });
-        JTable rows = new JTable(model);
-        rows.setAutoCreateRowSorter(true);
-        rows.getColumnModel().getColumn(2).setPreferredWidth(360);
-        rows.getColumnModel().getColumn(0).setPreferredWidth(150);
-        JScrollPane pane = new JScrollPane(rows);
-        pane.setPreferredSize(new Dimension(635, 380));
-        JOptionPane.showMessageDialog(
-                v,
-                new Object[] {"Review only. Keep items until you have verified their uses.", pane},
-                "Bank review  /  " + model.getRowCount() + " observations",
-                JOptionPane.PLAIN_MESSAGE);
+        return model;
     }
 }
