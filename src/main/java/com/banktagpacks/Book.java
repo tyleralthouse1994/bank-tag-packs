@@ -95,6 +95,28 @@ public final class Book {
                 positions = new HashMap<>();
         Set<Integer> ignored = new HashSet<>(), excluded = new HashSet<>();
 
+        Pref() {}
+
+        // A saved revision owns its collections so later edits cannot change it.
+        Pref(Pref source) {
+            folder = source.folder;
+            note = source.note;
+            name = source.name;
+            edit = source.edit;
+            base = source.base;
+            icon = source.icon;
+            trips = source.trips;
+            patches = source.patches;
+            farmTemplate = source.farmTemplate;
+            mode = source.mode;
+            shape = source.shape;
+            locks.putAll(source.locks);
+            fills.putAll(source.fills);
+            positions.putAll(source.positions);
+            ignored.addAll(source.ignored);
+            excluded.addAll(source.excluded);
+        }
+
         void resetSlots() {
             locks.clear();
             fills.clear();
@@ -195,9 +217,8 @@ public final class Book {
     }
 
     void archive(Pack p) {
-        Gson gson = new Gson();
         List<Pref> past = revisions.computeIfAbsent(p.key, k -> new ArrayList<>());
-        past.add(0, gson.fromJson(gson.toJson(pref(p)), Pref.class));
+        past.add(0, new Pref(pref(p)));
         while (past.size() > 5) past.remove(past.size() - 1);
         while (revisions.size() > 20) revisions.remove(revisions.keySet().iterator().next());
     }
