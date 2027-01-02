@@ -21,6 +21,7 @@ dependencies {
 
 
 	testImplementation 'junit:junit:4.13.2'
+	testImplementation 'org.mockito:mockito-core:5.14.2'
 	testImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
 	testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
 }
@@ -65,4 +66,4 @@ tasks.register('shadowJar', Jar) {
 	archiveClassifier.set('shadow')
 	archiveFileName.set("${rootProject.name}-${project.version}-all.jar")
 }
-version = '1.3.0'
+version = '1.6.0'
