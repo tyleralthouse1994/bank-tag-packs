@@ -139,11 +139,23 @@ public class DiscoveryTest {
     @Test
     public void revisionPersistsAcrossSessionsWithoutOverwritingLinks() {
         Pack a = book.save(c, "custom", "Original", "Food=3*Shark");
-        book.change(a).positions.put(0, 4);
-        Pack b = book.save(c, "custom", "Edited", "Food=5*Shark");
+        Book.Pref original = book.change(a);
+        original.positions.put(0, 4);
+        original.locks.put(0, c.id("Shark"));
+        original.fills.put(0, 3);
+        original.ignored.add(2);
+        original.excluded.add(c.id("Salmon"));
+        original.trips = 2;
+        original.note = "Original trip";
+        original.mode = Book.Mode.Best;
         Gson gson = new Gson();
+        String saved = gson.toJson(original);
+        Pack b = book.save(c, "custom", "Edited", "Food=5*Shark");
+        original.excluded.clear();
+        original.note = "After editing";
         book = Book.read(gson, gson.toJson(book), c);
         book.restore(c, b, 0);
+        assertEquals(saved, gson.toJson(book.pref(a)));
         assertEquals("Original", book.collection.get(a.key).title);
         assertEquals(Integer.valueOf(4), book.pref(a).positions.get(0));
         assertEquals("Edited", book.revisions.get(a.key).get(0).name);
